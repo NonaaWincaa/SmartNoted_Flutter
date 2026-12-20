@@ -4,10 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/api_constants.dart';
-import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/storage/prefs_storage.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../data/notifications_repository.dart';
 import '../domain/notification_model.dart';
 
 @immutable
@@ -131,30 +131,16 @@ class NotificationsController extends Notifier<NotificationsState> {
     }
 
     try {
-      final res = await ref.read(dioProvider).get<Map<String, dynamic>>(
-        '/notifications',
-        queryParameters: {
-          'page': page,
-          'per_page': ApiConstants.notificationPerPage,
-        },
-      );
-      final data = res.data?['data'] as Map<String, dynamic>? ?? const {};
-      final rawItems = data['items'] as List<dynamic>? ?? const [];
-      final incoming = rawItems
-          .whereType<Map<String, dynamic>>()
-          .map(AppNotificationItem.fromBackendJson)
-          .toList(growable: false);
-
-      final meta = data['meta'] as Map<String, dynamic>? ?? const {};
-      final unread = (data['unread_count'] as num?)?.toInt() ?? 0;
-      final curPage = (meta['current_page'] as num?)?.toInt() ?? page;
-      final lstPage = (meta['last_page'] as num?)?.toInt() ?? 1;
+      final result = await ref
+          .read(notificationsRepositoryProvider)
+          .fetchNotifications(page: page);
 
       state = state.copyWith(
-        backendItems: append ? [...state.backendItems, ...incoming] : incoming,
-        apiUnreadCount: unread,
-        currentPage: curPage,
-        lastPage: lstPage,
+        backendItems:
+            append ? [...state.backendItems, ...result.items] : result.items,
+        apiUnreadCount: result.unreadCount,
+        currentPage: result.currentPage,
+        lastPage: result.lastPage,
         loading: false,
         loadingMore: false,
         error: '',
@@ -188,18 +174,14 @@ class NotificationsController extends Notifier<NotificationsState> {
     if (!item.isUnread) return;
 
     try {
-      final res = await ref
-          .read(dioProvider)
-          .post<Map<String, dynamic>>('/notifications/${item.id}/read');
-      final data = res.data?['data'] as Map<String, dynamic>? ?? const {};
-      final readAt =
-          data['read_at']?.toString() ?? DateTime.now().toIso8601String();
-      final unread = (data['unread_count'] as num?)?.toInt() ??
-          (state.apiUnreadCount - 1).clamp(0, 999999);
+      final result =
+          await ref.read(notificationsRepositoryProvider).markRead(item.id);
+      final unread =
+          result.unreadCount ?? (state.apiUnreadCount - 1).clamp(0, 999999);
 
       state = state.copyWith(
         backendItems: state.backendItems
-            .map((n) => n.id == item.id ? n.copyWith(readAt: readAt) : n)
+            .map((n) => n.id == item.id ? n.copyWith(readAt: result.readAt) : n)
             .toList(growable: false),
         apiUnreadCount: unread,
       );
@@ -213,7 +195,7 @@ class NotificationsController extends Notifier<NotificationsState> {
     state = state.copyWith(markingAll: true);
     try {
       if (state.apiUnreadCount > 0) {
-        await ref.read(dioProvider).post<dynamic>('/notifications/read-all');
+        await ref.read(notificationsRepositoryProvider).markAllRead();
         final nowIso = DateTime.now().toIso8601String();
         state = state.copyWith(
           backendItems: state.backendItems

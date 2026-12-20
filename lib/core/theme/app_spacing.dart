@@ -148,7 +148,7 @@ class AppShadows {
     BoxShadow(
       color: Color(0x140F1E5C), // rgba(15, 30, 92, 0.08)
       offset: Offset(0, -4),
-      blurRadius: 12,
+      blurRadius: 16,
     ),
   ];
 

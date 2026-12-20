@@ -10,6 +10,7 @@ class UserModel {
     required this.email,
     this.role = 'user',
     this.createdAt,
+    this.emailVerifiedAt,
   });
 
   final int id;
@@ -17,8 +18,11 @@ class UserModel {
   final String email;
   final String role;
   final String? createdAt;
+  final String? emailVerifiedAt;
 
   bool get isAdmin => role.toLowerCase() == 'admin';
+  bool get isEmailVerified =>
+      emailVerifiedAt != null && emailVerifiedAt!.isNotEmpty;
 
   String get displayName {
     final parts = name
@@ -52,6 +56,7 @@ class UserModel {
       email: json['email']?.toString() ?? '',
       role: (rawRole == null || rawRole.isEmpty) ? 'user' : rawRole,
       createdAt: json['created_at']?.toString(),
+      emailVerifiedAt: json['email_verified_at']?.toString(),
     );
   }
 
@@ -61,6 +66,7 @@ class UserModel {
         'email': email,
         'role': role,
         if (createdAt != null) 'created_at': createdAt,
+        if (emailVerifiedAt != null) 'email_verified_at': emailVerifiedAt,
       };
 
   UserModel copyWith({
@@ -69,6 +75,7 @@ class UserModel {
     String? email,
     String? role,
     String? createdAt,
+    String? emailVerifiedAt,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -76,6 +83,7 @@ class UserModel {
       email: email ?? this.email,
       role: role ?? this.role,
       createdAt: createdAt ?? this.createdAt,
+      emailVerifiedAt: emailVerifiedAt ?? this.emailVerifiedAt,
     );
   }
 }

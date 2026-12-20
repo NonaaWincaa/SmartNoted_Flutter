@@ -69,11 +69,13 @@ class LoadingSpinner extends ConsumerWidget {
           indicator,
           if (resolvedText.isNotEmpty) ...[
             const SizedBox(width: 10),
-            Text(
-              resolvedText,
-              style: AppTextStyles.small.copyWith(
-                color: AppColors.muted,
-                fontSize: 14,
+            Flexible(
+              child: Text(
+                resolvedText,
+                style: AppTextStyles.small.copyWith(
+                  color: AppColors.muted,
+                  fontSize: 14,
+                ),
               ),
             ),
           ],

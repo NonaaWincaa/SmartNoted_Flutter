@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/admin/presentation/admin_dashboard_page.dart';
 import '../../features/auth/presentation/auth_controller.dart';
+import '../../features/cloud/presentation/cloud_page.dart';
 import '../../features/dashboard/presentation/dashboard_page.dart';
 import '../../features/dashboard/presentation/home_page.dart';
 import '../../features/placeholder/presentation/coming_soon_page.dart';
-import '../../features/placeholder/presentation/stage1_preview_page.dart';
+import '../../features/profile/presentation/profile_page.dart';
 import '../../shared/widgets/main_shell.dart';
 import '../l10n/app_language.dart';
 import '../l10n/app_translations.dart';
@@ -100,10 +102,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const MainShell(
           currentPath: AppRoutes.profile,
           pageKey: PageThemeKey.profile,
-          child: Stage1PreviewPage(
-            stageLabel: 'Profil (Tahap 3)',
-            pageKey: PageThemeKey.profile,
-          ),
+          child: ProfilePage(),
         ),
       ),
       GoRoute(
@@ -111,10 +110,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const MainShell(
           currentPath: AppRoutes.cloud,
           pageKey: PageThemeKey.cloud,
-          child: Stage1PreviewPage(
-            stageLabel: 'Cloud (Tahap 3)',
-            pageKey: PageThemeKey.cloud,
-          ),
+          child: CloudPage(),
         ),
       ),
       GoRoute(
@@ -160,10 +156,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const MainShell(
           currentPath: AppRoutes.admin,
           pageKey: PageThemeKey.admin,
-          child: Stage1PreviewPage(
-            stageLabel: 'Panel Admin (Tahap 3)',
-            pageKey: PageThemeKey.admin,
-          ),
+          child: AdminDashboardPage(),
         ),
       ),
     ],

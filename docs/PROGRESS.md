@@ -17,54 +17,54 @@ Dokumen ini mencatat status terbaru pengerjaan versi Flutter dari aplikasi Smart
   - Placeholder `/calendar` dan `/collaboration` (`ComingSoonPage` dengan Noti ekspresi `tidur`).
   - Ringkasan lengkap di `docs/FONDASI.md`.
 
-- **Tahap 2 — Halaman Utama, Auth, Dashboard, Navbar & Footer**:
-  - **Landing page** (`lib/features/dashboard/presentation/home_page.dart`):
-    - Port dari `Home.jsx` & `Home.module.css`, patokan visual `landing-page-smart-noted.png`.
-    - Responsif: tampilan vertikal mobile (`< 900px`, aman di `360px` & `412px`) dan layout desktop (`>= 900px`: nav `Fitur`/`Cara Kerja`, hero 2 kolom, grid fitur asimetris 7/5 & 5/7, steps 2 kolom).
-    - Badge hero dengan titik hijau berdenyut (menghormati `disableAnimations`), highlight judul biru bersih, chip melayang (`Tugas Beres!`, `Materi.pdf`), 4 kartu fitur dengan stripe atas & watermark Noti, langkah 1–3, dan `AppFooter`.
-    - Tidak memanggil `/api/home-summary` (sama seperti `Home.jsx` yang membaca terjemahan lokal).
-  - **Login & Register** (`lib/features/auth/presentation/auth_drawer.dart`):
-    - Panel samping geser di atas landing page (`/?auth=login` dan `/?auth=register`) dengan latar buram (`BackdropFilter` blur `2px`), tombol tutup 3D, dukungan tombol `Esc`, animasi masuk/keluar/ganti mode.
-    - Noti ekspresi `senang` di header, toggle lihat/sembunyikan password, `autofillHints`, penanganan error 422 per field (termasuk pemetaan error `"konfirmasi password"` dari Laravel ke field `password_confirmation` seperti `Register.jsx`), serta validasi & penghapusan error langsung saat mengetik.
-    - Setelah register berhasil (tidak ada token dari backend), otomatis beralih ke form login dengan email terisi & banner pesan sukses.
-  - **Dashboard** (`lib/features/dashboard/presentation/dashboard_page.dart`):
-    - Port dari `Dashboard.jsx` & `Dashboard.module.css`, patokan visual `dashboard.png`.
-    - Banner sapaan biru muda dengan Noti ekspresi `senang`.
-    - 3 panel (`Misi Hari Ini` biru, `Cloud Materi` kuning dengan teks navy, `Ruang Diskusi` mint) dengan jumlah dari `GET /api/dashboard-summary` dan maksimal 3 berkas terbaru dari `GET /api/cloud`.
-    - Tidak memanggil `/api/kalender` atau `/api/kolaborasi` (sesuai batasan lingkup).
-    - State loading, kosong (dengan Noti), error global, dan error per-panel (terpisah untuk summary & cloud) dengan tombol coba lagi.
-    - Responsif: 1 kolom di mobile, 3 kolom sejajar tinggi di desktop (`>= 900px`).
-  - **Navbar, Notifikasi, Footer & Shell** (`lib/shared/widgets/app_navbar.dart`, `app_footer.dart`, `main_shell.dart`, `lib/features/notifications/*`):
-    - Header sticky: logo brand, menu bahasa (`ID`/`EN`), lonceng notifikasi dengan badge jumlah belum dibaca, menu profil (`Panel Admin` hanya muncul jika `user.isAdmin`, tombol Keluar memakai `ConfirmDialog`).
-    - Polling `GET /api/notifications` setiap 60 detik saat login, mendukung `read`, `read-all`, `load more`, dan penggabungan notifikasi sistem dari `/api/dashboard-summary` dengan penyimpanan lokal `seen` per user (`sn:system-notif-seen:<userId>`).
-    - Bottom navigation 4 tab (`Dashboard`, `Kalender`, `Cloud`, `Kolaborasi`) tampil pada lebar `< 768px` (sesuai `Navbar.module.css`). Pada layar desktop (`>= 768px`) selain dashboard, tautan navigasi tampil di tengah top bar.
-    - Footer responsif 1 kolom (mobile) / 2 kolom (desktop `>= 768px`) dengan badge Android & iPhone "Segera hadir", kontak, dan 6 ikon sosial.
-  - **Pengujian Widget** (`test/widget_test.dart`):
-    - Seluruh pengujian lulus tanpa overflow pada `360x800`, `412x915`, dan `1280x800` (Landing page, Dashboard shell, AuthDrawer login/register, ComingSoonPage).
+- **Tahap 2 — Halaman Utama, Auth, Dashboard, Navbar & Footer** (commit `852aaa6`):
+  - Landing page (`home_page.dart`), panel auth samping `/?auth=login` & `/?auth=register` (`auth_drawer.dart`), dashboard (`dashboard_page.dart`), navbar + polling notifikasi + bottom nav mobile (`app_navbar.dart`, `notifications/`), footer (`app_footer.dart`), dan shell (`main_shell.dart`).
+
+- **Tahap 3 — Profil, Cloud, dan Panel Admin 5 Tab**:
+  - **Profil** (`lib/features/profile/presentation/profile_page.dart`):
+    - Acuan: `Profile.jsx` & `profil.png`.
+    - Refresh identitas dari `GET /api/user` (dengan cache user di `AuthController`).
+    - Cover banner biru pastel dengan bentuk dekoratif, avatar ungu dengan border ganda, badge peran & terverifikasi (`UserModel.emailVerifiedAt`).
+    - `Ubah nama` dan `Ganti password` ditampilkan nonaktif + label `"Segera hadir"` karena endpoint backend belum tersedia.
+    - Tombol `Keluar dari akun` memakai `ConfirmDialog`.
+    - Dua toggle preferensi notifikasi (`Pengingat tugas kalender`, `Undangan ruang kolaborasi`) disimpan lokal per user di `shared_preferences` (`ApiConstants.profileNotifPrefsKey`).
+    - Kartu `Privasi` dengan tautan ke `/cloud`.
+  - **Cloud** (`lib/features/cloud/domain/cloud_file_model.dart`, `lib/features/cloud/presentation/cloud_page.dart`):
+    - Acuan: `Cloud.jsx`, `useCloudPins.js`, & `cloud.png`.
+    - Header kuning hangat dengan meteran kapasitas `20 GB` (`storage.quota_bytes` dari backend).
+    - Upload file via `file_picker` (`v13`, `POST /cloud` multipart `readAsBytes()`, batas `20 MB`).
+    - Cari nama file, filter kategori (`Semua File`, `Gambar`, `Dokumen`, `Audio/Video`), dan ringkasan jumlah/ukuran.
+    - Bagian `Disematkan` dan `Semua File`; pin disimpan lokal per user di `shared_preferences` (`ApiConstants.cloudPinsKey`), otomatis membersihkan ID yang sudah tidak ada.
+    - Preview modal gambar/ikon dokumen (tanpa `pdfjs-dist`), unduh via `url_launcher`, ubah nama (`PUT /cloud/{id}`), hapus dengan `ConfirmDialog` (`DELETE /cloud/{id}`).
+    - Tidak menyertakan `DELETE /cloud/reset` di UI sesuai aturan.
+  - **Panel Admin 5 Tab** (`lib/features/admin/presentation/`):
+    - `admin_dashboard_page.dart`: header `KONSOL ADMINISTRASI`, Noti semangat, pill `7 hari terakhir`, tombol `Muat ulang`, tab pill scrollable (`Ringkasan` + badge jumlah perhatian, `Pengguna`, `Konten`, `Pesan Admin`, `Log aktivitas`).
+    - `admin_overview_tab.dart` (`admin-ringkasan.png`): 4 kartu KPI bergradien (`Pengguna aktif`, `Pengguna baru`, `Penyimpanan Cloud`, `Room aktif`), kartu `Perlu ditindaklanjuti` (navigasi langsung ke `Pengguna` berfilter / `Konten` subtab), dan `Penggunaan per fitur` dengan bar chart 7 hari terakhir.
+    - `admin_users_tab.dart` (`admin-pengguna.png`): filter (`Semua`, `Admin`, `Cloud hampir penuh`, `Belum memulai`), pencarian debounced, kartu pengguna responsif (avatar, email, peran, terakhir aktif, bar pemakaian Cloud), dropdown ubah peran (`PUT /admin/users/{id}/role`) & tombol hapus (`DELETE /admin/users/{id}`) keduanya dengan `ConfirmDialog` (diri sendiri & admin terakhir terkunci), paginasi.
+    - `admin_content_tab.dart` (`admin-konten.png`): subtab `Kalender`, `Cloud`, `Kolaborasi` (baca saja dari `GET /admin/content/{module}`), pencarian debounced, modal detail metadata tanpa membocorkan catatan tugas atau pesan chat, paginasi.
+    - `admin_messages_tab.dart` (`admin-pesan.png`): form `Kirim Pesan Baru` (3 kartu jenis pesan, judul 0/120, isi 0/1000, tingkat `Info`/`Penting`, pemilih tanggal/waktu kedaluwarsa opsional, target `Semua pengguna`/`Berdasarkan peran`/`Pengguna tertentu` dengan pencarian user), pratinjau kartu notifikasi live, konfirmasi kirim (`POST /admin/announcements`), dan riwayat pesan dengan tombol `Tarik` (`PATCH /admin/announcements/{id}/revoke`) memakai `ConfirmDialog`.
+    - `admin_logs_tab.dart` (`admin-log.png`): riwayat tindakan admin (`GET /admin/logs`) dalam kartu responsif dengan badge tindakan, transisi peran `old -> new`, dan paginasi.
+  - **Routing & Pengujian**:
+    - `/profile`, `/cloud`, `/admin` terhubung ke halaman penuh di `lib/core/routes/app_router.dart`.
+    - `test/widget_test.dart` menguji Landing Page, Dashboard, Profil, Cloud, Panel Admin (beserta kartu KPI Overview), AuthDrawer login/register, dan ComingSoonPage pada `360x800`, `412x915`, dan `1280x800`.
 
 ### Setengah Jadi
-- Tidak ada file setengah jadi di Tahap 2.
+- Tidak ada.
 
-### Belum Dikerjakan (Tahap 3 — menunggu konfirmasi user)
-- Halaman **Profil** (`Profile.jsx`, `profil.png`) + preferensi notifikasi lokal (`shared_preferences`, key per user). Ubah nama & ganti password ditampilkan nonaktif/"Segera hadir".
-- Halaman **Cloud** (`Cloud.jsx`, `cloud.png`) + upload/edit/hapus file, pin lokal (`shared_preferences`, key per user), tanpa tombol `DELETE /cloud/reset`.
-- **Panel Admin 5 tab** (`admin-ringkasan.png`, `admin-pengguna.png`, `admin-konten.png`, `admin-pesan.png`, `admin-log.png`).
+### Di Luar Lingkup (dikerjakan orang lain)
+- Halaman **Kalender** (`/calendar`) dan **Kolaborasi** (`/collaboration`) tetap menampilkan placeholder `ComingSoonPage` dengan maskot Noti ekspresi `tidur`.
 
 ---
 
 ## Keputusan Penting & Perbedaan Visual yang Dicatat
 
-1. **Ikon `Konfirmasi Password` di Register**: Di screenshot desktop `register.png` tidak tampak ikon kiri karena `Register.jsx` memakai `ri-lock-check-line` yang tidak ada di RemixIcon v4.7.0. Di Flutter diganti dengan `RemixIcons.shieldCheckLine` agar seragam dengan field lain.
-2. **Highlight "Makin Seru" di Landing Page**: `Home.module.css` menambahkan garis bawah kuning miring dengan `::after`, namun di screenshot `landing-page-smart-noted.png` teks tampil biru polos `#1D4ED8`. Mengutamakan gambar acuan, teks ditampilkan biru tebal `#1D4ED8`.
-3. **Isi Kartu Misi Hari Ini & Ruang Diskusi di Dashboard**: `GET /api/dashboard-summary` hanya mengembalikan jumlah (`total_tasks`, `active_rooms`) tanpa daftar judul/kode room. Sesuai aturan lingkup (tidak memanggil `/api/kalender` dan `/api/kolaborasi`), ketika jumlah `> 0` kartu menampilkan ringkasan jumlah dengan keterangan halaman detail segera hadir di mobile.
-4. **Padding Bawah Footer di Mobile**: Di CSS web, `.app footer` menambah `92px` karena bottom nav berposisi `fixed`. Di Flutter, `Scaffold.bottomNavigationBar` sudah menyisakan ruang bar bawah secara otomatis, sehingga `AppFooter` memakai padding bawah normal `28px` agar tidak ada ruang kosong berlebih.
-5. **Verifikasi Server & Screenshot Chrome**:
-   - Pada saat verifikasi Tahap 2, server Laravel di `http://127.0.0.1:8000` tidak sedang berjalan (belum bisa uji login/data live).
-   - Lingkungan CLI ini tidak dapat mengambil tangkapan layar Chrome secara langsung; verifikasi tata letak dilakukan lewat widget test multi-resolusi (`360x800`, `412x915`, `1280x800`) dan `flutter analyze`. Silakan jalankan aplikasi di Chrome (`flutter run -d chrome --dart-define=API_ORIGIN=http://127.0.0.1:8000`) lalu kirim screenshot jika ada detail visual yang perlu disempurnakan.
-
----
-
-## Daftar Sisa Perbedaan untuk Dicek Saat Uji Visual User
-- Bandingkan jarak vertikal & ukuran font landing page, auth drawer, dan dashboard di Chrome (desktop & mobile devtools 360px/412px) terhadap `landing-page-smart-noted.png`, `login.png`, `register.png`, dan `dashboard.png`.
-- Pastikan tidak ada masalah CORS saat Chrome memanggil `http://127.0.0.1:8000/api` setelah Laravel dinyalakan.
-- Uji data live `dashboard-summary` dan `cloud` (serta notifikasi polling) dengan akun nyata dari backend.
+1. **Ikon `Konfirmasi Password` di Register**: `ri-lock-check-line` tidak ada di RemixIcon v4.7.0, diganti `RemixIcons.shieldCheckLine`.
+2. **Ikon Panel Admin**: `ri-chat-3-line`, `ri-file-list-3-line`, `ri-user-follow-line`, dan `ri-user-add-line` belum ada di subset `app_icons.dart`, sehingga dipetakan ke ikon RemixIcon yang sudah ter-bundle (`chatSmile2Line`, `fileTextLine`, `userSmileLine`, `groupLine`).
+3. **Highlight "Makin Seru" di Landing Page**: biru polos `#1D4ED8` sesuai `landing-page-smart-noted.png`.
+4. **Profil — Ubah Nama & Ganti Password**: ditampilkan nonaktif dengan label `"Segera hadir"` sesuai instruksi (di web `Profile.jsx`, ubah nama masih berupa edit lokal tanpa endpoint backend).
+5. **Cloud — Thumbnail PDF & Reset**: menggunakan ikon dokumen berwarna (tanpa `pdfjs-dist`) dan tanpa tombol `DELETE /cloud/reset`.
+6. **Admin — Tabel ke Kartu Responsif**: tabel lebar pada tab `Pengguna`, `Konten`, `Riwayat Pesan`, dan `Log aktivitas` ditampilkan sebagai daftar kartu terstruktur agar rapi dan bebas overflow di layar HP `360px`/`412px`.
+7. **Paket Baru**: menambahkan `file_picker: ^13.6.3` (upload file Android & web) dan `url_launcher: ^6.3.3` (unduh/buka tautan file).
+8. **Verifikasi Server & Screenshot Chrome**:
+   - Server Laravel di `http://127.0.0.1:8000` tidak aktif saat pengerjaan, sehingga pengujian live API (login, upload Cloud, aksi Admin) belum dijalankan.
+   - Lingkungan CLI ini tidak dapat mengambil screenshot Chrome secara langsung; seluruh halaman sudah lolos `flutter analyze` dan widget test multi-resolusi (`360x800`, `412x915`, `1280x800`).

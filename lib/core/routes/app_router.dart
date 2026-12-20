@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/auth_controller.dart';
+import '../../features/dashboard/presentation/dashboard_page.dart';
+import '../../features/dashboard/presentation/home_page.dart';
 import '../../features/placeholder/presentation/coming_soon_page.dart';
 import '../../features/placeholder/presentation/stage1_preview_page.dart';
+import '../../shared/widgets/main_shell.dart';
 import '../l10n/app_language.dart';
 import '../l10n/app_translations.dart';
 import '../theme/app_colors.dart';
@@ -42,7 +45,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final path = state.matchedLocation;
 
-      // Mirror React redirects: /login -> /?auth=login, /register -> /?auth=register
       if (path == AppRoutes.login) {
         return '${AppRoutes.home}?auth=login';
       }
@@ -52,7 +54,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       final auth = ref.read(authControllerProvider);
 
-      // While restoring token from flutter_secure_storage, don't bounce away prematurely.
       if (auth.status == AuthStatus.initializing) {
         return null;
       }
@@ -83,32 +84,37 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.home,
         builder: (context, state) {
           final authMode = state.uri.queryParameters['auth'];
-          return Stage1PreviewPage(
-            stageLabel: 'Fondasi Tahap 1',
-            pageKey: PageThemeKey.dashboard,
-            authModeHint: authMode,
-          );
+          return HomePage(initialAuthMode: authMode);
         },
       ),
       GoRoute(
         path: AppRoutes.dashboard,
-        builder: (context, state) => const Stage1PreviewPage(
-          stageLabel: 'Dashboard (Tahap 2)',
+        builder: (context, state) => const MainShell(
+          currentPath: AppRoutes.dashboard,
           pageKey: PageThemeKey.dashboard,
+          child: DashboardPage(),
         ),
       ),
       GoRoute(
         path: AppRoutes.profile,
-        builder: (context, state) => const Stage1PreviewPage(
-          stageLabel: 'Profil (Tahap 3)',
+        builder: (context, state) => const MainShell(
+          currentPath: AppRoutes.profile,
           pageKey: PageThemeKey.profile,
+          child: Stage1PreviewPage(
+            stageLabel: 'Profil (Tahap 3)',
+            pageKey: PageThemeKey.profile,
+          ),
         ),
       ),
       GoRoute(
         path: AppRoutes.cloud,
-        builder: (context, state) => const Stage1PreviewPage(
-          stageLabel: 'Cloud (Tahap 3)',
+        builder: (context, state) => const MainShell(
+          currentPath: AppRoutes.cloud,
           pageKey: PageThemeKey.cloud,
+          child: Stage1PreviewPage(
+            stageLabel: 'Cloud (Tahap 3)',
+            pageKey: PageThemeKey.cloud,
+          ),
         ),
       ),
       GoRoute(
@@ -116,11 +122,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => Consumer(
           builder: (context, ref, _) {
             final t = AppStrings.of(ref.watch(languageProvider));
-            return ComingSoonPage(
+            return MainShell(
+              currentPath: AppRoutes.calendar,
               pageKey: PageThemeKey.calendar,
-              title: t.calendarPlaceholderTitle,
-              description: t.calendarPlaceholderDesc,
-              icon: RemixIcons.calendarEventLine,
+              child: ComingSoonPage(
+                pageKey: PageThemeKey.calendar,
+                title: t.calendarPlaceholderTitle,
+                description: t.calendarPlaceholderDesc,
+                icon: RemixIcons.calendarEventLine,
+                embedded: true,
+              ),
             );
           },
         ),
@@ -130,20 +141,29 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => Consumer(
           builder: (context, ref, _) {
             final t = AppStrings.of(ref.watch(languageProvider));
-            return ComingSoonPage(
+            return MainShell(
+              currentPath: AppRoutes.collaboration,
               pageKey: PageThemeKey.collab,
-              title: t.collabPlaceholderTitle,
-              description: t.collabPlaceholderDesc,
-              icon: RemixIcons.teamLine,
+              child: ComingSoonPage(
+                pageKey: PageThemeKey.collab,
+                title: t.collabPlaceholderTitle,
+                description: t.collabPlaceholderDesc,
+                icon: RemixIcons.teamLine,
+                embedded: true,
+              ),
             );
           },
         ),
       ),
       GoRoute(
         path: AppRoutes.admin,
-        builder: (context, state) => const Stage1PreviewPage(
-          stageLabel: 'Panel Admin (Tahap 3)',
+        builder: (context, state) => const MainShell(
+          currentPath: AppRoutes.admin,
           pageKey: PageThemeKey.admin,
+          child: Stage1PreviewPage(
+            stageLabel: 'Panel Admin (Tahap 3)',
+            pageKey: PageThemeKey.admin,
+          ),
         ),
       ),
     ],

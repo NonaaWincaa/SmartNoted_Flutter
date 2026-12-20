@@ -25,17 +25,74 @@ class ComingSoonPage extends ConsumerWidget {
     required this.title,
     required this.description,
     required this.icon,
+    this.embedded = false,
   });
 
   final PageThemeKey pageKey;
   final String title;
   final String description;
   final IconData icon;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppStrings.of(ref.watch(languageProvider));
     final palette = PagePalette.forKey(pageKey);
+
+    final card = Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.pagePadding,
+        vertical: embedded ? 40 : 24,
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: AppCard(
+            borderColor: palette.accent.withValues(alpha: 0.45),
+            shadowColor: palette.accent.withValues(alpha: 0.25),
+            padding: AppCardPadding.lg,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppBadge(
+                  label: t.comingSoon,
+                  icon: icon,
+                  backgroundColor: palette.accentSoft,
+                  textColor: AppColors.navy900,
+                  borderColor: palette.accent,
+                ),
+                const SizedBox(height: 16),
+                const NotiMascot(
+                  expression: NotiExpression.tidur,
+                  size: 132,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.displaySm,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  description,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.bodyMuted,
+                ),
+                const SizedBox(height: 24),
+                AppButton(
+                  icon: RemixIcons.dashboardLine,
+                  pill: true,
+                  onPressed: () => context.go(AppRoutes.dashboard),
+                  child: Text(t.backToDashboard),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (embedded) return card;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -43,53 +100,7 @@ class ComingSoonPage extends ConsumerWidget {
         page: pageKey,
         child: SafeArea(
           child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.pagePadding),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: AppCard(
-                  borderColor: palette.accent.withValues(alpha: 0.45),
-                  shadowColor: palette.accent.withValues(alpha: 0.25),
-                  padding: AppCardPadding.lg,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AppBadge(
-                        label: t.comingSoon,
-                        icon: icon,
-                        backgroundColor: palette.accentSoft,
-                        textColor: AppColors.navy900,
-                        borderColor: palette.accent,
-                      ),
-                      const SizedBox(height: 16),
-                      const NotiMascot(
-                        expression: NotiExpression.tidur,
-                        size: 132,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        title,
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.displaySm,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        description,
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.bodyMuted,
-                      ),
-                      const SizedBox(height: 24),
-                      AppButton(
-                        icon: RemixIcons.dashboardLine,
-                        pill: true,
-                        onPressed: () => context.go(AppRoutes.dashboard),
-                        child: Text(t.backToDashboard),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            child: SingleChildScrollView(child: card),
           ),
         ),
       ),

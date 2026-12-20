@@ -30,4 +30,40 @@ mixin HomeTranslations {
       ? 'Designed specially for students who want a calmer, tidier routine.'
       : 'Didesain khusus buat mahasiswa yang pengen hidup lebih teratur.';
   String get homeStepsTitle => isEn ? 'No Hassle at All' : 'Gak Pakai Ribet';
+
+  String get homeFeature1Tag => isEn ? 'Schedule' : 'Jadwal';
+  String get homeFeature1Title => isEn ? 'Task Calendar' : 'Kalender Tugas';
+  String get homeFeature1Text => isEn
+      ? 'Track every deadline in one clean monthly view. Never miss a submission again!'
+      : 'Catat deadline kuliahmu dan lihat semua tugas dalam satu pandangan rapi. Gak ada lagi tugas yang terlewat!';
+  String get homeFeature2Tag => isEn ? 'Storage' : 'Arsip';
+  String get homeFeature2Title => isEn ? 'Material Cloud' : 'Cloud Materi';
+  String get homeFeature2Text => isEn
+      ? 'Keep PDF modules, whiteboard photos, and key handouts safe. Find files in seconds!'
+      : 'Simpan modul PDF, foto papan tulis, sampai catatan penting. Cari file jadi secepat kilat!';
+  String get homeFeature3Tag => isEn ? 'Teamwork' : 'Bareng Teman';
+  String get homeFeature3Title => isEn ? 'Study Rooms' : 'Ruang Kolaborasi';
+  String get homeFeature3Text => isEn
+      ? 'Make group projects fun. Share a room code, chat live, and finish missions together.'
+      : 'Kerja kelompok makin seru. Bagikan kode room, diskusi di chat, dan selesaikan misi bareng teman.';
+  String get homeFeature4Tag => isEn ? 'Coming Soon' : 'Segera Hadir';
+  String get homeFeature4Title => isEn ? 'Smart Notes' : 'Catatan Pintar';
+  String get homeFeature4Text => isEn
+      ? 'Write lecture notes in a simple editor. Pin, tag, and link straight to your Cloud files.'
+      : 'Tulis materi kuliah dengan editor simpel. Bisa di-pin, dikasih tag, dan terhubung langsung ke file Cloud-mu.';
+
+  String get homeStep1Title => isEn ? 'Create an Account' : 'Buat Akun';
+  String get homeStep1Text => isEn
+      ? 'Takes just 30 seconds. Noti is ready to welcome you!'
+      : 'Cuma butuh 30 detik. Noti siap nyambut kamu!';
+  String get homeStep2Title =>
+      isEn ? 'Add Your Study Data' : 'Input Data Kuliah';
+  String get homeStep2Text => isEn
+      ? 'Drop in your deadlines and scattered lecture files.'
+      : 'Masukin jadwal tugas dan materi yang numpuk di galeri.';
+  String get homeStep3Title =>
+      isEn ? 'Enjoy Your Progress' : 'Nikmati Progresmu';
+  String get homeStep3Text => isEn
+      ? 'Keep everything tidy from your dashboard with total peace of mind!'
+      : 'Pantau semua dari dashboard dan kelola kuliahmu dengan lebih tenang!';
 }

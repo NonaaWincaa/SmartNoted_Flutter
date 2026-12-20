@@ -54,6 +54,14 @@ Dokumen ini mencatat status terbaru pengerjaan versi Flutter dari aplikasi Smart
 ### Di Luar Lingkup (dikerjakan orang lain)
 - Halaman **Kalender** (`/calendar`) dan **Kolaborasi** (`/collaboration`) tetap menampilkan placeholder `ComingSoonPage` dengan maskot Noti ekspresi `tidur`.
 
+### Tahap A — Perbaikan Tampilan
+- **A1 — Kotak Kosong (Empty State)** (selesai):
+  - `lib/shared/widgets/empty_state.dart`: diubah menjadi latar putih solid (`AppColors.surface`) dengan border solid 2px `AppColors.line` (`#DDE5F5`), `_DashedBorderPainter` dihapus. Radius & padding tetap.
+  - `lib/features/cloud/presentation/cloud_page.dart`: teks empty state disamakan dengan `cloudTranslations.js` React:
+    - Kosong (belum ada file): `"Cloud-mu masih sepi nih"` / `"Your Cloud is quiet right now"` + deskripsi dari React, tanpa tombol `"Upload File Pertama"`.
+    - Pencarian/filter kosong: `"Yah, file-nya gak ketemu"` / `"Hmm, no files found"` + deskripsi dari React (tombol `Reset Filter` tetap).
+  - Tempat empty state lain (`dashboard_page.dart`, `app_navbar.dart` notifikasi, `admin_overview_tab.dart`, `admin_users_tab.dart`, `admin_content_tab.dart`, `admin_messages_tab.dart`, `admin_logs_tab.dart`) semuanya memakai `EmptyState` atau sudah berada di dalam permukaan putih solid.
+
 ---
 
 ## Keputusan Penting & Perbedaan Visual yang Dicatat

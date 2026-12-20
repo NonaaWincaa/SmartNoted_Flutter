@@ -751,14 +751,20 @@ class _CloudPageState extends ConsumerState<CloudPage> {
                     )
                   else if (filtered.isEmpty)
                     EmptyState(
-                      title: isEn ? 'No files found' : 'Belum ada file',
+                      title: query.isNotEmpty || _filterType != 'ALL'
+                          ? (isEn
+                              ? 'Hmm, no files found'
+                              : 'Yah, file-nya gak ketemu')
+                          : (isEn
+                              ? 'Your Cloud is quiet right now'
+                              : 'Cloud-mu masih sepi nih'),
                       description: query.isNotEmpty || _filterType != 'ALL'
                           ? (isEn
-                              ? 'Try changing your search or category filter.'
-                              : 'Coba ubah kata kunci pencarian atau filter kategori.')
+                              ? 'Try a different search keyword or switch the file type filter.'
+                              : 'Coba ganti kata kunci pencarian atau pilih filter tipe file lainnya ya.')
                           : (isEn
-                              ? 'Upload your first PDF, image, or study document!'
-                              : 'Unggah PDF, foto papan tulis, atau materi kuliah pertamamu!'),
+                              ? 'Upload your first lecture note, PDF, or whiteboard photo to keep it safe here.'
+                              : 'Unggah catatan kuliah, PDF, atau foto papan tulis pertamamu biar tersimpan rapi di sini.'),
                       visual: NotiMascot(
                         expression: query.isNotEmpty
                             ? NotiExpression.bingung

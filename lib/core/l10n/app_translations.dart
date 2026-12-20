@@ -6,6 +6,7 @@ import 'translations/home_translations.dart';
 import 'translations/nav_translations.dart';
 import 'translations/notifications_translations.dart';
 import 'translations/placeholder_translations.dart';
+import 'translations/profile_translations.dart';
 
 /// Centralized Indonesian & English strings composed from per-feature mixins
 /// under `core/l10n/translations/`.
@@ -17,7 +18,8 @@ class AppStrings
         NotificationsTranslations,
         HomeTranslations,
         AuthTranslations,
-        DashboardTranslations {
+        DashboardTranslations,
+        ProfileTranslations {
   AppStrings._(this.lang);
 
   @override

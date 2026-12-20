@@ -59,9 +59,10 @@ Dokumen ini mencatat status terbaru pengerjaan versi Flutter dari aplikasi Smart
   - Alur login/register/logout, penyimpanan token `flutter_secure_storage`, interceptor 401 di `api_client.dart`, dan error validasi 422 per field tetap utuh.
 
 - **B1 — Panduan Fitur** (selesai): `docs/TEMPLATE_FITUR.md` dibuat dengan contoh `auth`, cara tambah rute/menu/l10n/API, panduan ganti placeholder `/calendar` & `/collaboration`, serta aturan desain versi mobile.
+- **B2 — Profile** (selesai): `ProfileRepository` diekstrak ke `features/profile/data/profile_repository.dart`, terjemahan dipindah ke `core/l10n/translations/profile_translations.dart`, `profile_page.dart` dipecah (222 baris) dengan `widgets/profile_identity_card.dart` & `widgets/profile_settings_cards.dart`.
 
 ### Setengah Jadi
-- **B2**: tersisa `profile`, `dashboard` & `home`, `cloud`, dan `admin` (tabs).
+- **B2**: tersisa `dashboard` & `home`, `cloud`, dan `admin` (tabs).
 - **B3**: cek akhir, update contoh Cloud di `TEMPLATE_FITUR.md`, tree & 20 file terpanjang.
 
 ### Di Luar Lingkup (dikerjakan orang lain)

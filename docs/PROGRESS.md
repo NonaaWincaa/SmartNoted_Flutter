@@ -58,8 +58,9 @@ Dokumen ini mencatat status terbaru pengerjaan versi Flutter dari aplikasi Smart
   - Warna literal (`authOverlayBackdrop`, `alertSuccessBg`, `alertErrorBg`) dan `AppShadows.authDrawerShadow` (`Offset(-10, 0), blurRadius: 30`) sama persis dengan commit `HEAD`.
   - Alur login/register/logout, penyimpanan token `flutter_secure_storage`, interceptor 401 di `api_client.dart`, dan error validasi 422 per field tetap utuh.
 
+- **B1 — Panduan Fitur** (selesai): `docs/TEMPLATE_FITUR.md` dibuat dengan contoh `auth`, cara tambah rute/menu/l10n/API, panduan ganti placeholder `/calendar` & `/collaboration`, serta aturan desain versi mobile.
+
 ### Setengah Jadi
-- **B1**: panduan `docs/TEMPLATE_FITUR.md` belum dibuat.
 - **B2**: tersisa `profile`, `dashboard` & `home`, `cloud`, dan `admin` (tabs).
 - **B3**: cek akhir, update contoh Cloud di `TEMPLATE_FITUR.md`, tree & 20 file terpanjang.
 

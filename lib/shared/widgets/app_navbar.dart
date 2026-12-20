@@ -17,6 +17,7 @@ import 'app_brand.dart';
 import 'app_button.dart';
 import 'confirm_dialog.dart';
 import 'noti_mascot.dart';
+import 'toast.dart';
 
 /// Top sticky navigation bar mirroring `Navbar.jsx` on mobile (`<= 767px`):
 /// - Brand mark on the left
@@ -775,13 +776,30 @@ String _formatRelativeTime(String? iso, bool isEn) {
 
 /// Fixed 4-tab mobile bottom navigation matching `Navbar.module.css`
 /// (`<= 767px`: Dashboard, Kalender, Cloud, Kolaborasi).
-class AppBottomNav extends ConsumerWidget {
+class AppBottomNav extends ConsumerStatefulWidget {
   const AppBottomNav({super.key, required this.currentPath});
 
   final String currentPath;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AppBottomNav> createState() => _AppBottomNavState();
+}
+
+class _AppBottomNavState extends ConsumerState<AppBottomNav> {
+  @override
+  void initState() {
+    super.initState();
+    AppToastOverlay.registerBottomNav();
+  }
+
+  @override
+  void dispose() {
+    AppToastOverlay.unregisterBottomNav();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final t = AppStrings.of(ref.watch(languageProvider));
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
@@ -813,6 +831,9 @@ class AppBottomNav extends ConsumerWidget {
     ];
 
     return Container(
+      constraints: BoxConstraints(
+        minHeight: AppSpacing.bottomNavHeight + bottomInset,
+      ),
       padding: EdgeInsets.fromLTRB(8, 6, 8, 6 + bottomInset),
       decoration: const BoxDecoration(
         color: AppColors.surface,
@@ -835,7 +856,7 @@ class AppBottomNav extends ConsumerWidget {
                 label: tab.label,
                 icon: tab.icon,
                 activeIcon: tab.activeIcon,
-                active: currentPath.startsWith(tab.route),
+                active: widget.currentPath.startsWith(tab.route),
                 onTap: () => context.go(tab.route),
               ),
             ),

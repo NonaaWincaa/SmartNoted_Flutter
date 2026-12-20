@@ -74,6 +74,10 @@ Dokumen ini mencatat status terbaru pengerjaan versi Flutter dari aplikasi Smart
     - Hero `floatingCard1` & `floatingCard2` (`float 4s ease-in-out infinite`, delay `-2s` pada kartu kedua).
     - Scroll reveal pada bagian `stepsText` & `stepsMedia` (`scrollRefs[5]` dan `scrollRefs[6]`).
     - (Denyut titik hijau badge hero sudah ada di `_PulsingHeroBadgeWrapper`.)
+- **A3 — Toast / Snackbar** (selesai):
+  - `lib/core/theme/app_spacing.dart`: ditambahkan konstanta bersama `AppSpacing.bottomNavHeight = 66` (2px border + 6px pad atas + 52px tile + 6px pad bawah).
+  - `lib/shared/widgets/app_navbar.dart`: `AppBottomNav` memakai `AppSpacing.bottomNavHeight` dan mendaftarkan status aktifnya ke `AppToastOverlay`.
+  - `lib/shared/widgets/toast.dart`: posisi diubah ke pojok kanan bawah (margin 16px + safe area, dan tepat di atas bottom navigation saat tampil di HP), lebar maksimal `min(360, lebar layar - 32)`, teks maks 2 baris + ellipsis, padding ringkas, animasi masuk geser dari kanan + fade 200ms, keluar fade 200ms, durasi otomatis disamakan dengan `Toast.jsx` (`3500ms`), tumpukan maks 3 toast ke atas, area di luar kartu toast tidak menghalangi sentuhan. Variasi & warna tetap.
 
 ---
 

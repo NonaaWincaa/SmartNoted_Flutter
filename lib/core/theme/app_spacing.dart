@@ -22,6 +22,10 @@ class AppSpacing {
   static const double bottomNavClearance = 80;
   static const double footerBottomClearance = 92;
 
+  /// Shared height of `AppBottomNav` excluding safe-area bottom inset
+  /// (2px top border + 6px top pad + 52px tile + 6px bottom pad = 66px).
+  static const double bottomNavHeight = 66;
+
   /// Minimum interactive tap target per Navbar/Footer CSS (44x44).
   static const double minTapTarget = 44;
 

@@ -1,5 +1,6 @@
 import 'app_language.dart';
 import 'translations/auth_translations.dart';
+import 'translations/cloud_translations.dart';
 import 'translations/common_translations.dart';
 import 'translations/dashboard_translations.dart';
 import 'translations/home_translations.dart';
@@ -19,7 +20,8 @@ class AppStrings
         HomeTranslations,
         AuthTranslations,
         DashboardTranslations,
-        ProfileTranslations {
+        ProfileTranslations,
+        CloudTranslations {
   AppStrings._(this.lang);
 
   @override

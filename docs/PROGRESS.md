@@ -62,9 +62,10 @@ Dokumen ini mencatat status terbaru pengerjaan versi Flutter dari aplikasi Smart
 - **B2 — Profile** (selesai): `ProfileRepository` diekstrak ke `features/profile/data/profile_repository.dart`, terjemahan dipindah ke `core/l10n/translations/profile_translations.dart`, `profile_page.dart` dipecah (222 baris) dengan `widgets/profile_identity_card.dart` & `widgets/profile_settings_cards.dart`.
 - **B2 — Dashboard** (selesai): `DashboardRepository` diekstrak ke `features/dashboard/data/dashboard_repository.dart`, terjemahan dilengkapi di `dashboard_translations.dart`, warna literal diganti ke `AppColors`, `dashboard_page.dart` dipecah dengan `widgets/dashboard_panel.dart`.
 - **B2 — Home (Landing)** (selesai): terjemahan fitur & langkah dipindah ke `home_translations.dart`, warna kartu fitur memakai `AppColors`, `home_page.dart` (1296 baris) dipecah ke `widgets/home_hero.dart`, `widgets/home_feature_card.dart`, `widgets/home_steps_section.dart`, dan `widgets/home_sections.dart`.
+- **B2 — Cloud** (selesai): `CloudRepository` diekstrak ke `features/cloud/data/cloud_repository.dart`, terjemahan ke `cloud_translations.dart`, warna ke `AppColors`, `cloud_page.dart` (1352 baris) dipecah ke `widgets/cloud_header_and_toolbar.dart`, `widgets/cloud_file_card.dart`, `widgets/cloud_file_style.dart`, dan `widgets/cloud_dialogs.dart`.
 
 ### Setengah Jadi
-- **B2**: tersisa `cloud` dan `admin` (tabs).
+- **B2**: tersisa `admin` (tabs).
 - **B3**: cek akhir, update contoh Cloud di `TEMPLATE_FITUR.md`, tree & 20 file terpanjang.
 
 ### Di Luar Lingkup (dikerjakan orang lain)

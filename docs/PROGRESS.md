@@ -62,6 +62,19 @@ Dokumen ini mencatat status terbaru pengerjaan versi Flutter dari aplikasi Smart
     - Pencarian/filter kosong: `"Yah, file-nya gak ketemu"` / `"Hmm, no files found"` + deskripsi dari React (tombol `Reset Filter` tetap).
   - Tempat empty state lain (`dashboard_page.dart`, `app_navbar.dart` notifikasi, `admin_overview_tab.dart`, `admin_users_tab.dart`, `admin_content_tab.dart`, `admin_messages_tab.dart`, `admin_logs_tab.dart`) semuanya memakai `EmptyState` atau sudah berada di dalam permukaan putih solid.
 
+- **A2 — Animasi 4 Kartu Fitur di Landing Page** (selesai):
+  - Ditemukan di `Home.jsx`, `Home.module.css`, `Card.module.css`, dan `tokens.css`:
+    1. **Scroll reveal (`IntersectionObserver`, `threshold: 0.05`, `rootMargin: 0px 0px -24px 0px`)**: default terlihat; elemen di bawah `92%` viewport disembunyikan sementara (`.revealInit`: `opacity: 0`, `translateY(18px)` untuk header; `opacity: 0` untuk kartu), lalu transisi `0.45s ease`. **Sudah ditiru** via `_FeatureScrollReveal`.
+    2. **Idle float kartu (`@keyframes float`)**: `4s ease-in-out infinite`, `translateY(0 -> -16px -> 0)`, stagger fase negatif: biru `0s`, kuning `-2s`, mint `-1s`, ungu `-3s`. **Sudah ditiru** via `AnimationController` + `RepaintBoundary`.
+    3. **Idle float & rotasi watermark Noti (`@keyframes floatNoti`)**: `6s ease-in-out infinite`, `translateY(0 -> -8px -> 0)` + `rotate(0deg -> 4deg -> 0deg)`, stagger fase negatif: biru `-0.5s`, kuning `-2s`, mint `-3.5s`, ungu `-5s`. **Sudah ditiru** via `AnimationController` + `RepaintBoundary`.
+    4. **Rotasi lencana (`.featureTag`)**: `rotate(2deg)` statis. **Sudah ada** di Flutter.
+    5. **Hover kartu (`Card.module.css .hoverable:hover` + `--transition: 200ms cubic-bezier(.2,.8,.2,1)`)**: naik `-4px` dengan bayangan keras `0 8px 0 #BDC9E1`. **Ditiru sebagai umpan balik tekan** (sentuh HP) via `GestureDetector` + `AnimatedContainer`.
+    6. **`prefers-reduced-motion: reduce`**: **Sudah dihormati** lewat `MediaQuery.disableAnimationsOf(context)`.
+  - Animasi lain di landing page yang dicatat (belum dikerjakan):
+    - Hero `floatingCard1` & `floatingCard2` (`float 4s ease-in-out infinite`, delay `-2s` pada kartu kedua).
+    - Scroll reveal pada bagian `stepsText` & `stepsMedia` (`scrollRefs[5]` dan `scrollRefs[6]`).
+    - (Denyut titik hijau badge hero sudah ada di `_PulsingHeroBadgeWrapper`.)
+
 ---
 
 ## Keputusan Penting & Perbedaan Visual yang Dicatat

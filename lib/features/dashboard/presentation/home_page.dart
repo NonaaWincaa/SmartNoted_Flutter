@@ -122,6 +122,8 @@ class _HomePageState extends ConsumerState<HomePage> {
         tagFg: AppColors.blue600,
         icon: RemixIcons.calendarTodoLine,
         expression: NotiExpression.semangat,
+        floatDelaySec: 0.0,
+        notiDelaySec: -0.5,
       ),
       (
         tag: isEn ? 'Storage' : 'Arsip',
@@ -136,6 +138,8 @@ class _HomePageState extends ConsumerState<HomePage> {
         tagFg: AppColors.amberNotifInk,
         icon: RemixIcons.cloudLine,
         expression: NotiExpression.senang,
+        floatDelaySec: -2.0,
+        notiDelaySec: -2.0,
       ),
       (
         tag: isEn ? 'Teamwork' : 'Bareng Teman',
@@ -150,6 +154,8 @@ class _HomePageState extends ConsumerState<HomePage> {
         tagFg: const Color(0xFF0B6E4F),
         icon: RemixIcons.groupLine,
         expression: NotiExpression.semangat,
+        floatDelaySec: -1.0,
+        notiDelaySec: -3.5,
       ),
       (
         tag: isEn ? 'Coming Soon' : 'Segera Hadir',
@@ -164,6 +170,8 @@ class _HomePageState extends ConsumerState<HomePage> {
         tagFg: const Color(0xFF4D2EC9),
         icon: RemixIcons.bookOpenLine,
         expression: NotiExpression.senang,
+        floatDelaySec: -3.0,
+        notiDelaySec: -5.0,
       ),
     ];
 
@@ -375,18 +383,27 @@ class _HomePageState extends ConsumerState<HomePage> {
                                 constraints: BoxConstraints(maxWidth: maxW),
                                 child: Column(
                                   children: [
-                                    Text(
-                                      t.homeFeaturesTitle,
-                                      textAlign: TextAlign.center,
-                                      style: AppTextStyles.displayMd.copyWith(
-                                        fontSize: isWide ? 36 : null,
+                                    _FeatureScrollReveal(
+                                      scrollController: _scrollCtrl,
+                                      translateOnReveal: true,
+                                      child: Column(
+                                        children: [
+                                          Text(
+                                            t.homeFeaturesTitle,
+                                            textAlign: TextAlign.center,
+                                            style: AppTextStyles.displayMd
+                                                .copyWith(
+                                              fontSize: isWide ? 36 : null,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            t.homeFeaturesSubtitle,
+                                            textAlign: TextAlign.center,
+                                            style: AppTextStyles.bodyMuted,
+                                          ),
+                                        ],
                                       ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      t.homeFeaturesSubtitle,
-                                      textAlign: TextAlign.center,
-                                      style: AppTextStyles.bodyMuted,
                                     ),
                                     SizedBox(height: isWide ? 40 : 28),
                                     if (isWide) ...[
@@ -396,37 +413,51 @@ class _HomePageState extends ConsumerState<HomePage> {
                                         children: [
                                           Expanded(
                                             flex: 7,
-                                            child: _FeatureCard(
-                                              tag: features[0].tag,
-                                              title: features[0].title,
-                                              text: features[0].text,
-                                              bg: features[0].bg,
-                                              accent: features[0].accent,
-                                              iconBg: features[0].iconBg,
-                                              tagBg: features[0].tagBg,
-                                              tagFg: features[0].tagFg,
-                                              icon: features[0].icon,
-                                              expression:
-                                                  features[0].expression,
-                                              minHeight: 215,
+                                            child: _FeatureScrollReveal(
+                                              scrollController: _scrollCtrl,
+                                              child: _FeatureCard(
+                                                tag: features[0].tag,
+                                                title: features[0].title,
+                                                text: features[0].text,
+                                                bg: features[0].bg,
+                                                accent: features[0].accent,
+                                                iconBg: features[0].iconBg,
+                                                tagBg: features[0].tagBg,
+                                                tagFg: features[0].tagFg,
+                                                icon: features[0].icon,
+                                                expression:
+                                                    features[0].expression,
+                                                floatDelaySec:
+                                                    features[0].floatDelaySec,
+                                                notiDelaySec:
+                                                    features[0].notiDelaySec,
+                                                minHeight: 215,
+                                              ),
                                             ),
                                           ),
                                           const SizedBox(width: 24),
                                           Expanded(
                                             flex: 5,
-                                            child: _FeatureCard(
-                                              tag: features[1].tag,
-                                              title: features[1].title,
-                                              text: features[1].text,
-                                              bg: features[1].bg,
-                                              accent: features[1].accent,
-                                              iconBg: features[1].iconBg,
-                                              tagBg: features[1].tagBg,
-                                              tagFg: features[1].tagFg,
-                                              icon: features[1].icon,
-                                              expression:
-                                                  features[1].expression,
-                                              minHeight: 215,
+                                            child: _FeatureScrollReveal(
+                                              scrollController: _scrollCtrl,
+                                              child: _FeatureCard(
+                                                tag: features[1].tag,
+                                                title: features[1].title,
+                                                text: features[1].text,
+                                                bg: features[1].bg,
+                                                accent: features[1].accent,
+                                                iconBg: features[1].iconBg,
+                                                tagBg: features[1].tagBg,
+                                                tagFg: features[1].tagFg,
+                                                icon: features[1].icon,
+                                                expression:
+                                                    features[1].expression,
+                                                floatDelaySec:
+                                                    features[1].floatDelaySec,
+                                                notiDelaySec:
+                                                    features[1].notiDelaySec,
+                                                minHeight: 215,
+                                              ),
                                             ),
                                           ),
                                         ],
@@ -438,54 +469,73 @@ class _HomePageState extends ConsumerState<HomePage> {
                                         children: [
                                           Expanded(
                                             flex: 5,
-                                            child: _FeatureCard(
-                                              tag: features[2].tag,
-                                              title: features[2].title,
-                                              text: features[2].text,
-                                              bg: features[2].bg,
-                                              accent: features[2].accent,
-                                              iconBg: features[2].iconBg,
-                                              tagBg: features[2].tagBg,
-                                              tagFg: features[2].tagFg,
-                                              icon: features[2].icon,
-                                              expression:
-                                                  features[2].expression,
-                                              minHeight: 215,
+                                            child: _FeatureScrollReveal(
+                                              scrollController: _scrollCtrl,
+                                              child: _FeatureCard(
+                                                tag: features[2].tag,
+                                                title: features[2].title,
+                                                text: features[2].text,
+                                                bg: features[2].bg,
+                                                accent: features[2].accent,
+                                                iconBg: features[2].iconBg,
+                                                tagBg: features[2].tagBg,
+                                                tagFg: features[2].tagFg,
+                                                icon: features[2].icon,
+                                                expression:
+                                                    features[2].expression,
+                                                floatDelaySec:
+                                                    features[2].floatDelaySec,
+                                                notiDelaySec:
+                                                    features[2].notiDelaySec,
+                                                minHeight: 215,
+                                              ),
                                             ),
                                           ),
                                           const SizedBox(width: 24),
                                           Expanded(
                                             flex: 7,
-                                            child: _FeatureCard(
-                                              tag: features[3].tag,
-                                              title: features[3].title,
-                                              text: features[3].text,
-                                              bg: features[3].bg,
-                                              accent: features[3].accent,
-                                              iconBg: features[3].iconBg,
-                                              tagBg: features[3].tagBg,
-                                              tagFg: features[3].tagFg,
-                                              icon: features[3].icon,
-                                              expression:
-                                                  features[3].expression,
-                                              minHeight: 215,
+                                            child: _FeatureScrollReveal(
+                                              scrollController: _scrollCtrl,
+                                              child: _FeatureCard(
+                                                tag: features[3].tag,
+                                                title: features[3].title,
+                                                text: features[3].text,
+                                                bg: features[3].bg,
+                                                accent: features[3].accent,
+                                                iconBg: features[3].iconBg,
+                                                tagBg: features[3].tagBg,
+                                                tagFg: features[3].tagFg,
+                                                icon: features[3].icon,
+                                                expression:
+                                                    features[3].expression,
+                                                floatDelaySec:
+                                                    features[3].floatDelaySec,
+                                                notiDelaySec:
+                                                    features[3].notiDelaySec,
+                                                minHeight: 215,
+                                              ),
                                             ),
                                           ),
                                         ],
                                       ),
                                     ] else
                                       for (final f in features) ...[
-                                        _FeatureCard(
-                                          tag: f.tag,
-                                          title: f.title,
-                                          text: f.text,
-                                          bg: f.bg,
-                                          accent: f.accent,
-                                          iconBg: f.iconBg,
-                                          tagBg: f.tagBg,
-                                          tagFg: f.tagFg,
-                                          icon: f.icon,
-                                          expression: f.expression,
+                                        _FeatureScrollReveal(
+                                          scrollController: _scrollCtrl,
+                                          child: _FeatureCard(
+                                            tag: f.tag,
+                                            title: f.title,
+                                            text: f.text,
+                                            bg: f.bg,
+                                            accent: f.accent,
+                                            iconBg: f.iconBg,
+                                            tagBg: f.tagBg,
+                                            tagFg: f.tagFg,
+                                            icon: f.icon,
+                                            expression: f.expression,
+                                            floatDelaySec: f.floatDelaySec,
+                                            notiDelaySec: f.notiDelaySec,
+                                          ),
                                         ),
                                         const SizedBox(height: 16),
                                       ],
@@ -905,7 +955,122 @@ class _FloatingHeroChip extends StatelessWidget {
   }
 }
 
-class _FeatureCard extends StatelessWidget {
+double _pingPongEaseInOut(double raw) {
+  final p = raw % 1.0;
+  final half = p <= 0.5 ? p * 2.0 : (1.0 - p) * 2.0;
+  return Curves.easeInOut.transform(half);
+}
+
+/// Mirrors React's progressive-enhancement scroll reveal (`Home.jsx` +
+/// `.revealInit` / `.visible` in `Home.module.css`).
+class _FeatureScrollReveal extends StatefulWidget {
+  const _FeatureScrollReveal({
+    required this.scrollController,
+    required this.child,
+    this.translateOnReveal = false,
+  });
+
+  final ScrollController scrollController;
+  final Widget child;
+  final bool translateOnReveal;
+
+  @override
+  State<_FeatureScrollReveal> createState() => _FeatureScrollRevealState();
+}
+
+class _FeatureScrollRevealState extends State<_FeatureScrollReveal> {
+  final _key = GlobalKey();
+  bool _visible = true;
+  bool _initialized = false;
+  bool _listening = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _stopListening();
+      _visible = true;
+      _initialized = true;
+      return;
+    }
+    if (!_initialized) {
+      _initialized = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _checkInitial());
+    }
+  }
+
+  @override
+  void dispose() {
+    _stopListening();
+    super.dispose();
+  }
+
+  void _stopListening() {
+    if (_listening) {
+      widget.scrollController.removeListener(_onScroll);
+      _listening = false;
+    }
+  }
+
+  void _checkInitial() {
+    if (!mounted || MediaQuery.disableAnimationsOf(context)) return;
+    final box = _key.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final viewportH = MediaQuery.sizeOf(context).height;
+    // Match Home.jsx: only hide elements well below the fold (92% of viewport).
+    if (top > viewportH * 0.92) {
+      setState(() => _visible = false);
+      widget.scrollController.addListener(_onScroll);
+      _listening = true;
+    }
+  }
+
+  void _onScroll() {
+    if (!mounted || _visible) return;
+    final box = _key.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final bottom = top + box.size.height;
+    final viewportH = MediaQuery.sizeOf(context).height;
+    // Match IntersectionObserver rootMargin: "0px 0px -24px 0px".
+    if (top <= viewportH - 24 && bottom >= 0) {
+      _stopListening();
+      setState(() => _visible = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    final show = reduce || _visible;
+    final targetDy = (!show && widget.translateOnReveal) ? 18.0 : 0.0;
+
+    return RepaintBoundary(
+      key: _key,
+      child: AnimatedOpacity(
+        opacity: show ? 1.0 : 0.0,
+        duration: reduce ? Duration.zero : const Duration(milliseconds: 450),
+        curve: Curves.ease,
+        child: widget.translateOnReveal
+            ? TweenAnimationBuilder<double>(
+                tween: Tween<double>(end: targetDy),
+                duration:
+                    reduce ? Duration.zero : const Duration(milliseconds: 450),
+                curve: Curves.ease,
+                builder: (_, dy, child) => Transform.translate(
+                  offset: Offset(0, dy),
+                  child: child,
+                ),
+                child: widget.child,
+              )
+            : widget.child,
+      ),
+    );
+  }
+}
+
+class _FeatureCard extends StatefulWidget {
   const _FeatureCard({
     required this.tag,
     required this.title,
@@ -917,6 +1082,8 @@ class _FeatureCard extends StatelessWidget {
     required this.tagFg,
     required this.icon,
     required this.expression,
+    required this.floatDelaySec,
+    required this.notiDelaySec,
     this.minHeight,
   });
 
@@ -930,18 +1097,99 @@ class _FeatureCard extends StatelessWidget {
   final Color tagFg;
   final IconData icon;
   final NotiExpression expression;
+  final double floatDelaySec;
+  final double notiDelaySec;
   final double? minHeight;
 
   @override
+  State<_FeatureCard> createState() => _FeatureCardState();
+}
+
+class _FeatureCardState extends State<_FeatureCard>
+    with TickerProviderStateMixin {
+  static const _floatDuration = Duration(seconds: 4);
+  static const _notiDuration = Duration(seconds: 6);
+
+  AnimationController? _floatCtrl;
+  AnimationController? _notiCtrl;
+  bool _pressed = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    if (reduce) {
+      _floatCtrl?.dispose();
+      _floatCtrl = null;
+      _notiCtrl?.dispose();
+      _notiCtrl = null;
+    } else {
+      _floatCtrl ??= AnimationController(
+        vsync: this,
+        duration: _floatDuration,
+      )..repeat();
+      _notiCtrl ??= AnimationController(
+        vsync: this,
+        duration: _notiDuration,
+      )..repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _floatCtrl?.dispose();
+    _notiCtrl?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      constraints:
-          minHeight != null ? BoxConstraints(minHeight: minHeight!) : null,
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    final floatOffsetPhase = widget.floatDelaySec.abs() / 4.0;
+    final notiOffsetPhase = widget.notiDelaySec.abs() / 6.0;
+
+    final notiWatermark = Opacity(
+      opacity: 0.14,
+      child: NotiMascot(
+        size: 56,
+        expression: widget.expression,
+        interactive: false,
+        decorative: true,
+      ),
+    );
+
+    final animatedNoti = _notiCtrl != null
+        ? RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _notiCtrl!,
+              child: notiWatermark,
+              builder: (_, child) {
+                final t = _pingPongEaseInOut(_notiCtrl!.value + notiOffsetPhase);
+                return Transform.translate(
+                  offset: Offset(0, -8.0 * t),
+                  child: Transform.rotate(
+                    angle: (4.0 * t) * math.pi / 180.0,
+                    child: child,
+                  ),
+                );
+              },
+            ),
+          )
+        : notiWatermark;
+
+    final cardBody = AnimatedContainer(
+      duration: reduce ? Duration.zero : AppMotion.normal,
+      curve: AppMotion.easeOutSnappy,
+      transform: Matrix4.translationValues(0, _pressed && !reduce ? -4.0 : 0.0, 0),
+      constraints: widget.minHeight != null
+          ? BoxConstraints(minHeight: widget.minHeight!)
+          : null,
       decoration: BoxDecoration(
-        color: bg,
+        color: widget.bg,
         borderRadius: AppRadius.lgAll,
         border: Border.all(color: AppColors.lineStrong, width: 2),
-        boxShadow: AppShadows.card3d,
+        boxShadow:
+            _pressed && !reduce ? AppShadows.card3dHover : AppShadows.card3d,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.lg - 2),
@@ -952,21 +1200,13 @@ class _FeatureCard extends StatelessWidget {
               top: 0,
               left: 0,
               right: 0,
-              child: Container(height: 6, color: accent),
+              child: Container(height: 6, color: widget.accent),
             ),
-            // Faint Noti watermark bottom-right
+            // Faint Noti watermark bottom-right (floatNoti 6s ease-in-out)
             Positioned(
               right: 8,
               bottom: 6,
-              child: Opacity(
-                opacity: 0.14,
-                child: NotiMascot(
-                  size: 56,
-                  expression: expression,
-                  interactive: false,
-                  decorative: true,
-                ),
-              ),
+              child: animatedNoti,
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
@@ -980,22 +1220,22 @@ class _FeatureCard extends StatelessWidget {
                         width: 52,
                         height: 52,
                         decoration: BoxDecoration(
-                          color: iconBg,
+                          color: widget.iconBg,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: AppColors.navy900,
                             width: 2,
                           ),
                         ),
-                        child: Icon(icon, size: 24, color: tagFg),
+                        child: Icon(widget.icon, size: 24, color: widget.tagFg),
                       ),
                       const Spacer(),
                       Transform.rotate(
                         angle: 2 * math.pi / 180,
                         child: AppBadge(
-                          label: tag,
-                          backgroundColor: tagBg,
-                          textColor: tagFg,
+                          label: widget.tag,
+                          backgroundColor: widget.tagBg,
+                          textColor: widget.tagFg,
                           borderColor: AppColors.navy900,
                           fontSize: 12,
                           padding: const EdgeInsets.symmetric(
@@ -1008,14 +1248,14 @@ class _FeatureCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    title,
+                    widget.title,
                     style: AppTextStyles.cardTitle.copyWith(fontSize: 20),
                   ),
                   const SizedBox(height: 6),
                   Padding(
                     padding: const EdgeInsets.only(right: 28),
                     child: Text(
-                      text,
+                      widget.text,
                       style: AppTextStyles.bodyMuted.copyWith(fontSize: 14.5),
                     ),
                   ),
@@ -1024,6 +1264,32 @@ class _FeatureCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+
+    final interactive = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTapCancel: () => setState(() => _pressed = false),
+      child: cardBody,
+    );
+
+    if (_floatCtrl == null) {
+      return interactive;
+    }
+
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _floatCtrl!,
+        child: interactive,
+        builder: (_, child) {
+          final t = _pingPongEaseInOut(_floatCtrl!.value + floatOffsetPhase);
+          return Transform.translate(
+            offset: Offset(0, -16.0 * t),
+            child: child,
+          );
+        },
       ),
     );
   }

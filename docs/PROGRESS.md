@@ -78,6 +78,12 @@ Dokumen ini mencatat status terbaru pengerjaan versi Flutter dari aplikasi Smart
   - `lib/core/theme/app_spacing.dart`: ditambahkan konstanta bersama `AppSpacing.bottomNavHeight = 66` (2px border + 6px pad atas + 52px tile + 6px pad bawah).
   - `lib/shared/widgets/app_navbar.dart`: `AppBottomNav` memakai `AppSpacing.bottomNavHeight` dan mendaftarkan status aktifnya ke `AppToastOverlay`.
   - `lib/shared/widgets/toast.dart`: posisi diubah ke pojok kanan bawah (margin 16px + safe area, dan tepat di atas bottom navigation saat tampil di HP), lebar maksimal `min(360, lebar layar - 32)`, teks maks 2 baris + ellipsis, padding ringkas, animasi masuk geser dari kanan + fade 200ms, keluar fade 200ms, durasi otomatis disamakan dengan `Toast.jsx` (`3500ms`), tumpukan maks 3 toast ke atas, area di luar kartu toast tidak menghalangi sentuhan. Variasi & warna tetap.
+- **A4 — Hapus Semua Dashed Border** (selesai):
+  - `lib/shared/widgets/empty_state.dart`: `_DashedBorderPainter` dihapus (pada A1) dan komentar dirapikan; diganti `BoxDecoration` putih solid (`AppColors.surface`) + border solid 2px `AppColors.line` (`#DDE5F5`).
+  - `lib/features/cloud/presentation/cloud_page.dart`: area unggah Cloud sudah memakai `AppCard` solid (bukan dashed), border-nya disamakan menjadi `AppColors.line` (`#DDE5F5`, 2px) agar konsisten dengan aturan A4.
+  - Tidak ada package border putus-putus di `pubspec.yaml` dan tidak ada pemisah putus-putus lain di kartu file Cloud maupun kartu Keamanan di Profil.
+  - Garis bergelombang bawah teks `"Lihat cara kerjanya"` (`home_page.dart`) dan latar dot-grid (`page_background.dart`) tidak disentuh.
+  - Hasil pencarian ulang `dash(?!board)|dotted|DottedBorder|dashPattern|PathMetric|extractPath|putus` di `lib/`, `test/`, dan `pubspec.yaml`: **0 hasil**.
 
 ---
 

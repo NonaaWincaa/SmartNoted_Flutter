@@ -590,7 +590,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
                     onTap: _uploading ? null : _pickAndUpload,
                     child: AppCard(
                       padding: AppCardPadding.md,
-                      borderColor: AppColors.lineStrong,
+                      borderColor: AppColors.line,
                       child: isWide
                           ? Row(
                               children: [

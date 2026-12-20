@@ -6,7 +6,7 @@ import '../../core/theme/app_text_styles.dart';
 import 'app_button.dart';
 
 /// Port of `frontend/src/components/EmptyState.jsx` adapted for mobile with a
-/// solid white surface and 2px line border (no dashed borders).
+/// solid white surface and 2px line border.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,

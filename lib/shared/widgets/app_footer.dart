@@ -211,7 +211,7 @@ class _AppStorePill extends StatelessWidget {
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0xA6050A20), // rgba(5, 10, 32, 0.65)
+            color: AppColors.footerBadgeBg,
             offset: Offset(0, 3),
             blurRadius: 0,
           ),

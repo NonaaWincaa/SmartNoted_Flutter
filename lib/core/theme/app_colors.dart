@@ -74,9 +74,38 @@ class AppColors {
   // Overlays & Backdrops
   static const Color modalBackdrop = Color(0x6B0B1B4D); // rgba(11, 27, 77, 0.42)
   static const Color drawerBackdrop = Color(0x470B1B4D); // rgba(11, 27, 77, 0.28)
+  static const Color authOverlayBackdrop = Color(0x4D0F1E5C); // rgba(15, 30, 92, 0.30)
+  static const Color footerBadgeBg = Color(0xA6050A20); // rgba(5, 10, 32, 0.65)
   static const Color footerDivider = Color(0x2EFFFFFF); // rgba(255, 255, 255, 0.18)
   static const Color footerCircleBg = Color(0x1FFFFFFF); // rgba(255, 255, 255, 0.12)
   static const Color footerCircleBorder = Color(0x38FFFFFF); // rgba(255, 255, 255, 0.22)
+
+  // Feature-card pastels & file-type semantic tints (moved from pages unchanged)
+  static const Color featureBlueBg = Color(0xFFF4F7FF);
+  static const Color featureYellowBg = Color(0xFFFFF9EE);
+  static const Color featureYellowIconBg = Color(0xFFFFF4E3);
+  static const Color featureMintBg = Color(0xFFF0FCF7);
+  static const Color featureMintIconBg = Color(0xFFE3FFF5);
+  static const Color featureMintTagBg = Color(0xFFD7F7EA);
+  static const Color featureMintTagFg = Color(0xFF0B6E4F);
+  static const Color featureVioletBg = Color(0xFFF7F4FF);
+  static const Color featureVioletIconBg = Color(0xFFF3EFFF);
+  static const Color featureVioletTagBg = Color(0xFFEAE4FF);
+  static const Color featureVioletTagFg = Color(0xFF4D2EC9);
+
+  static const Color alertSuccessBg = Color(0xFFEEFFF8);
+  static const Color alertErrorBg = Color(0xFFFFF0EE);
+  static const Color kpiSunEnd = Color(0xFFD97706);
+
+  static const Color filePdfBg = Color(0xFFFEE2E2);
+  static const Color filePdfFg = Color(0xFFDC2626);
+  static const Color fileDocBg = Color(0xFFDBEAFE);
+  static const Color fileDocFg = Color(0xFF2563EB);
+  static const Color fileSheetBg = Color(0xFFD1FAE5);
+  static const Color fileSheetFg = Color(0xFF059669);
+  static const Color fileImageBg = Color(0xFFE8FBF3);
+  static const Color fileMediaBg = Color(0xFFFEF3C7);
+  static const Color fileMediaFg = Color(0xFFD97706);
 }
 
 /// Identifies the visual theme preset applied via `data-page` in React.

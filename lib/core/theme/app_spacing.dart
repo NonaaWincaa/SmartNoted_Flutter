@@ -142,6 +142,24 @@ class AppShadows {
       blurRadius: 14,
     ),
   ];
+
+  /// Subtle upward shadow for mobile bottom navigation bar.
+  static const List<BoxShadow> bottomNavShadow = [
+    BoxShadow(
+      color: Color(0x140F1E5C), // rgba(15, 30, 92, 0.08)
+      offset: Offset(0, -4),
+      blurRadius: 12,
+    ),
+  ];
+
+  /// Soft left-edge shadow for the auth slide-over panel.
+  static const List<BoxShadow> authDrawerShadow = [
+    BoxShadow(
+      color: Color(0x140F1E5C),
+      offset: Offset(-8, 0),
+      blurRadius: 24,
+    ),
+  ];
 }
 
 class AppMotion {

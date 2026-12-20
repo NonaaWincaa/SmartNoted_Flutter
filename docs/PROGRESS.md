@@ -48,8 +48,20 @@ Dokumen ini mencatat status terbaru pengerjaan versi Flutter dari aplikasi Smart
     - `/profile`, `/cloud`, `/admin` terhubung ke halaman penuh di `lib/core/routes/app_router.dart`.
     - `test/widget_test.dart` menguji Landing Page, Dashboard, Profil, Cloud, Panel Admin (beserta kartu KPI Overview), AuthDrawer login/register, dan ComingSoonPage pada `360x800`, `412x915`, dan `1280x800`.
 
+### Tahap B — Refactor Struktur (tanpa mengubah tampilan, perilaku, rute, atau API)
+- **Core (`327fcf8`)** (selesai): terjemahan dipecah ke `lib/core/l10n/translations/`, token tema dipusatkan, `stage1_preview_page.dart` dihapus (tidak dipakai router).
+- **Notifications & Navbar (`b4815f7`)** (selesai): `NotificationsRepository` diekstrak ke `features/notifications/data/`, `app_navbar.dart` dipecah ke `shared/widgets/navbar/` (`app_navbar.dart` 221 baris, `navbar_menus.dart` 211, `notification_sheet.dart` 344, `app_bottom_nav.dart` 156).
+- **Langkah 0 — Auth** (selesai):
+  - `flutter analyze` bersih (0 issue) dari awal pemeriksaan.
+  - `lib/features/auth/data/auth_repository.dart` (74 baris) menangani `POST /login`, `POST /register`, `GET /user`, `POST /logout`; `auth_controller.dart` memakai `authRepositoryProvider` (tidak memanggil `dioProvider` langsung).
+  - `auth_drawer.dart` dipecah menjadi 189 baris dengan widget pecahan di `lib/features/auth/presentation/widgets/` (`login_form.dart` 187, `register_form.dart` 286, `auth_form_alert.dart` 48).
+  - Warna literal (`authOverlayBackdrop`, `alertSuccessBg`, `alertErrorBg`) dan `AppShadows.authDrawerShadow` (`Offset(-10, 0), blurRadius: 30`) sama persis dengan commit `HEAD`.
+  - Alur login/register/logout, penyimpanan token `flutter_secure_storage`, interceptor 401 di `api_client.dart`, dan error validasi 422 per field tetap utuh.
+
 ### Setengah Jadi
-- Tidak ada.
+- **B1**: panduan `docs/TEMPLATE_FITUR.md` belum dibuat.
+- **B2**: tersisa `profile`, `dashboard` & `home`, `cloud`, dan `admin` (tabs).
+- **B3**: cek akhir, update contoh Cloud di `TEMPLATE_FITUR.md`, tree & 20 file terpanjang.
 
 ### Di Luar Lingkup (dikerjakan orang lain)
 - Halaman **Kalender** (`/calendar`) dan **Kolaborasi** (`/collaboration`) tetap menampilkan placeholder `ComingSoonPage` dengan maskot Noti ekspresi `tidur`.

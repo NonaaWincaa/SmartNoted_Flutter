@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/storage/auth_storage.dart';
+import '../data/auth_repository.dart';
 import '../domain/user_model.dart';
 
 enum AuthStatus { initializing, unauthenticated, authenticated }
@@ -62,11 +63,8 @@ class AuthController extends Notifier<AuthState> {
 
     // Best-effort verification against GET /api/user mirroring ProtectedRoute.jsx.
     try {
-      final dio = ref.read(dioProvider);
-      final response = await dio.get<Map<String, dynamic>>('/user');
-      final rawUser = response.data?['user'];
-      if (rawUser is Map<String, dynamic>) {
-        final fresh = UserModel.fromJson(rawUser);
+      final fresh = await ref.read(authRepositoryProvider).fetchCurrentUser();
+      if (fresh != null) {
         await storage.writeCachedUser(fresh);
         state = AuthState(
           status: AuthStatus.authenticated,
@@ -109,7 +107,7 @@ class AuthController extends Notifier<AuthState> {
 
   Future<void> logout() async {
     try {
-      await ref.read(dioProvider).post<dynamic>('/logout');
+      await ref.read(authRepositoryProvider).logout();
     } catch (_) {
       // Continue client-side sign-out even if token already expired.
     } finally {

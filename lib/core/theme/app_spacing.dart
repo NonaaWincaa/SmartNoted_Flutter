@@ -156,8 +156,8 @@ class AppShadows {
   static const List<BoxShadow> authDrawerShadow = [
     BoxShadow(
       color: Color(0x140F1E5C),
-      offset: Offset(-8, 0),
-      blurRadius: 24,
+      offset: Offset(-10, 0),
+      blurRadius: 30,
     ),
   ];
 }

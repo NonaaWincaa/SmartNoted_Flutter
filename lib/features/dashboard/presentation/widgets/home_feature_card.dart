@@ -139,13 +139,12 @@ class _FeatureScrollRevealState extends State<FeatureScrollReveal> {
         child: widget.translateOnReveal
             ? TweenAnimationBuilder<double>(
                 tween: Tween<double>(end: targetDy),
-                duration:
-                    reduce ? Duration.zero : const Duration(milliseconds: 450),
+                duration: reduce
+                    ? Duration.zero
+                    : const Duration(milliseconds: 450),
                 curve: Curves.ease,
-                builder: (_, dy, child) => Transform.translate(
-                  offset: Offset(0, dy),
-                  child: child,
-                ),
+                builder: (_, dy, child) =>
+                    Transform.translate(offset: Offset(0, dy), child: child),
                 child: widget.child,
               )
             : widget.child,
@@ -155,11 +154,7 @@ class _FeatureScrollRevealState extends State<FeatureScrollReveal> {
 }
 
 class HomeFeatureCard extends StatefulWidget {
-  const HomeFeatureCard({
-    super.key,
-    required this.feature,
-    this.minHeight,
-  });
+  const HomeFeatureCard({super.key, required this.feature, this.minHeight});
 
   final HomeFeatureData feature;
   final double? minHeight;
@@ -187,14 +182,10 @@ class _HomeFeatureCardState extends State<HomeFeatureCard>
       _notiCtrl?.dispose();
       _notiCtrl = null;
     } else {
-      _floatCtrl ??= AnimationController(
-        vsync: this,
-        duration: _floatDuration,
-      )..repeat();
-      _notiCtrl ??= AnimationController(
-        vsync: this,
-        duration: _notiDuration,
-      )..repeat();
+      _floatCtrl ??= AnimationController(vsync: this, duration: _floatDuration)
+        ..repeat();
+      _notiCtrl ??= AnimationController(vsync: this, duration: _notiDuration)
+        ..repeat();
     }
   }
 
@@ -213,9 +204,9 @@ class _HomeFeatureCardState extends State<HomeFeatureCard>
     final notiOffsetPhase = f.notiDelaySec.abs() / 6.0;
 
     final notiWatermark = Opacity(
-      opacity: 0.14,
+      opacity: 0.10,
       child: NotiMascot(
-        size: 56,
+        size: 44,
         expression: f.expression,
         interactive: false,
         decorative: true,
@@ -228,7 +219,9 @@ class _HomeFeatureCardState extends State<HomeFeatureCard>
               animation: _notiCtrl!,
               child: notiWatermark,
               builder: (_, child) {
-                final t = _pingPongEaseInOut(_notiCtrl!.value + notiOffsetPhase);
+                final t = _pingPongEaseInOut(
+                  _notiCtrl!.value + notiOffsetPhase,
+                );
                 return Transform.translate(
                   offset: Offset(0, -8.0 * t),
                   child: Transform.rotate(
@@ -244,8 +237,11 @@ class _HomeFeatureCardState extends State<HomeFeatureCard>
     final cardBody = AnimatedContainer(
       duration: reduce ? Duration.zero : AppMotion.normal,
       curve: AppMotion.easeOutSnappy,
-      transform:
-          Matrix4.translationValues(0, _pressed && !reduce ? -4.0 : 0.0, 0),
+      transform: Matrix4.translationValues(
+        0,
+        _pressed && !reduce ? -4.0 : 0.0,
+        0,
+      ),
       constraints: widget.minHeight != null
           ? BoxConstraints(minHeight: widget.minHeight!)
           : null,
@@ -253,8 +249,9 @@ class _HomeFeatureCardState extends State<HomeFeatureCard>
         color: f.bg,
         borderRadius: AppRadius.lgAll,
         border: Border.all(color: AppColors.lineStrong, width: 2),
-        boxShadow:
-            _pressed && !reduce ? AppShadows.card3dHover : AppShadows.card3d,
+        boxShadow: _pressed && !reduce
+            ? AppShadows.card3dHover
+            : AppShadows.card3d,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.lg - 2),
@@ -268,22 +265,20 @@ class _HomeFeatureCardState extends State<HomeFeatureCard>
               child: Container(height: 6, color: f.accent),
             ),
             // Faint Noti watermark bottom-right (floatNoti 6s ease-in-out)
-            Positioned(
-              right: 8,
-              bottom: 6,
-              child: animatedNoti,
-            ),
+            Positioned(right: 8, bottom: 6, child: animatedNoti),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Container(
-                        width: 52,
-                        height: 52,
+                        width: 44,
+                        height: 44,
                         decoration: BoxDecoration(
                           color: f.iconBg,
                           borderRadius: BorderRadius.circular(16),
@@ -292,36 +287,33 @@ class _HomeFeatureCardState extends State<HomeFeatureCard>
                             width: 2,
                           ),
                         ),
-                        child: Icon(f.icon, size: 24, color: f.tagFg),
-                      ),
-                      const Spacer(),
-                      Transform.rotate(
-                        angle: 2 * math.pi / 180,
-                        child: AppBadge(
-                          label: f.tag,
-                          backgroundColor: f.tagBg,
-                          textColor: f.tagFg,
-                          borderColor: AppColors.navy900,
-                          fontSize: 12,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 4,
-                          ),
-                        ),
+                        child: Icon(f.icon, size: 21, color: f.tagFg),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
+                  AppBadge(
+                    label: f.tag,
+                    backgroundColor: f.tagBg,
+                    textColor: f.tagFg,
+                    borderColor: AppColors.navy900,
+                    fontSize: 11,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   Text(
                     f.title,
-                    style: AppTextStyles.cardTitle.copyWith(fontSize: 20),
+                    style: AppTextStyles.cardTitle.copyWith(fontSize: 16),
                   ),
                   const SizedBox(height: 6),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 28),
-                    child: Text(
-                      f.text,
-                      style: AppTextStyles.bodyMuted.copyWith(fontSize: 14.5),
+                  Text(
+                    f.text,
+                    style: AppTextStyles.bodyMuted.copyWith(
+                      fontSize: 13,
+                      height: 1.4,
                     ),
                   ),
                 ],

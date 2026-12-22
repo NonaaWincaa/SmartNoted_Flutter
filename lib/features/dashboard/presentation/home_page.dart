@@ -173,6 +173,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 900;
+          final isMobile = constraints.maxWidth < 600;
           const maxW = 1200.0;
 
           return Stack(
@@ -245,18 +246,37 @@ class _HomePageState extends ConsumerState<HomePage> {
                                         ],
                                       )
                                     : Column(
-                                        children: [
-                                          HomeHeroGraphic(t: t, isWide: false),
-                                          const SizedBox(height: 18),
-                                          HomeHeroContent(
-                                            t: t,
-                                            isWide: false,
-                                            onGetStarted: () =>
-                                                _openAuth('register'),
-                                            onSeeFeatures: () =>
-                                                _scrollTo(_featuresKey),
-                                          ),
-                                        ],
+                                        children: isMobile
+                                            ? [
+                                                HomeHeroGraphic(
+                                                  t: t,
+                                                  isWide: false,
+                                                ),
+                                                const SizedBox(height: 16),
+                                                HomeHeroContent(
+                                                  t: t,
+                                                  isWide: false,
+                                                  onGetStarted: () =>
+                                                      _openAuth('register'),
+                                                  onSeeFeatures: () =>
+                                                      _scrollTo(_featuresKey),
+                                                ),
+                                              ]
+                                            : [
+                                                HomeHeroContent(
+                                                  t: t,
+                                                  isWide: false,
+                                                  onGetStarted: () =>
+                                                      _openAuth('register'),
+                                                  onSeeFeatures: () =>
+                                                      _scrollTo(_featuresKey),
+                                                ),
+                                                const SizedBox(height: 24),
+                                                HomeHeroGraphic(
+                                                  t: t,
+                                                  isWide: false,
+                                                ),
+                                              ],
                                       ),
                               ),
                             ),

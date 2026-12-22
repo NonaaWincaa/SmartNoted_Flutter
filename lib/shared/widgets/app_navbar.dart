@@ -31,11 +31,12 @@ class AppTopNavbar extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider);
     final notifState = ref.watch(notificationsProvider);
     final user = auth.user;
-    final homePath =
-        user?.isAdmin == true ? AppRoutes.admin : AppRoutes.dashboard;
-    final isWide = MediaQuery.sizeOf(context).width >= 768;
-    final isDashboard = currentPath == AppRoutes.dashboard ||
-        currentPath == '${AppRoutes.dashboard}/';
+    final homePath = user?.isAdmin == true
+        ? AppRoutes.admin
+        : AppRoutes.dashboard;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isMobile = screenWidth < 600;
+    final isDesktop = screenWidth >= 900;
 
     final navItems = <(String route, String label)>[
       (AppRoutes.dashboard, t.navDashboard),
@@ -44,6 +45,20 @@ class AppTopNavbar extends ConsumerWidget {
       (AppRoutes.collaboration, t.navCollaboration),
       if (user?.isAdmin == true) (AppRoutes.admin, t.navAdmin),
     ];
+
+    final menu = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final item in navItems) ...[
+          _DesktopNavLink(
+            label: item.$2,
+            active: currentPath.startsWith(item.$1),
+            onTap: () => context.go(item.$1),
+          ),
+          const SizedBox(width: 6),
+        ],
+      ],
+    );
 
     return Container(
       decoration: const BoxDecoration(
@@ -56,60 +71,100 @@ class AppTopNavbar extends ConsumerWidget {
       child: SafeArea(
         bottom: false,
         child: SizedBox(
-          height: isWide ? 72 : AppSpacing.topBarHeightMobile,
-          child: Padding(
-            padding:
-                EdgeInsets.only(left: isWide ? 24 : 16, right: isWide ? 20 : 10),
-            child: Row(
-              children: [
-                Flexible(
-                  child: AppBrand(
-                    onTap: () => context.go(homePath),
+          height: isDesktop ? 72 : AppSpacing.topBarHeightMobile,
+          child: isMobile
+              ? Padding(
+                  padding: const EdgeInsets.only(left: 12, right: 6),
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: AppBrand(onTap: () => context.go(homePath)),
+                      ),
+                      const Spacer(),
+                      _UtilIconButton(
+                        icon: RemixIcons.translate2,
+                        tooltip: t.isEn ? 'Select Language' : 'Pilih Bahasa',
+                        onTap: () => showNavbarLanguageMenu(context, ref, lang),
+                      ),
+                      const SizedBox(width: 2),
+                      _UtilIconButton(
+                        icon: RemixIcons.notification3Line,
+                        tooltip: t.notifHeading,
+                        badgeCount: notifState.totalUnreadCount,
+                        onTap: () {
+                          ref
+                              .read(notificationsProvider.notifier)
+                              .fetch(page: 1);
+                          showNotificationSheet(context);
+                        },
+                      ),
+                      const SizedBox(width: 2),
+                      _UtilIconButton(
+                        icon: RemixIcons.user3Line,
+                        tooltip: t.navProfile,
+                        isProfile: true,
+                        isActive: currentPath.startsWith(AppRoutes.profile),
+                        onTap: () => showNavbarProfileMenu(
+                          context,
+                          ref,
+                          currentPath: currentPath,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : Padding(
+                  padding: EdgeInsets.only(
+                    left: isDesktop ? 24 : 12,
+                    right: isDesktop ? 20 : 6,
+                  ),
+                  child: Row(
+                    children: [
+                      IntrinsicWidth(
+                        child: AppBrand(onTap: () => context.go(homePath)),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Center(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: menu,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _UtilIconButton(
+                        icon: RemixIcons.translate2,
+                        tooltip: t.isEn ? 'Select Language' : 'Pilih Bahasa',
+                        onTap: () => showNavbarLanguageMenu(context, ref, lang),
+                      ),
+                      const SizedBox(width: 2),
+                      _UtilIconButton(
+                        icon: RemixIcons.notification3Line,
+                        tooltip: t.notifHeading,
+                        badgeCount: notifState.totalUnreadCount,
+                        onTap: () {
+                          ref
+                              .read(notificationsProvider.notifier)
+                              .fetch(page: 1);
+                          showNotificationSheet(context);
+                        },
+                      ),
+                      const SizedBox(width: 2),
+                      _UtilIconButton(
+                        icon: RemixIcons.user3Line,
+                        tooltip: t.navProfile,
+                        isProfile: true,
+                        isActive: currentPath.startsWith(AppRoutes.profile),
+                        onTap: () => showNavbarProfileMenu(
+                          context,
+                          ref,
+                          currentPath: currentPath,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                if (isWide && !isDashboard) ...[
-                  const Spacer(),
-                  for (final item in navItems) ...[
-                    _DesktopNavLink(
-                      label: item.$2,
-                      active: currentPath.startsWith(item.$1),
-                      onTap: () => context.go(item.$1),
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                  const Spacer(),
-                ] else
-                  const Spacer(),
-                _UtilIconButton(
-                  icon: RemixIcons.translate2,
-                  tooltip: t.isEn ? 'Select Language' : 'Pilih Bahasa',
-                  onTap: () => showNavbarLanguageMenu(context, ref, lang),
-                ),
-                const SizedBox(width: 2),
-                _UtilIconButton(
-                  icon: RemixIcons.notification3Line,
-                  tooltip: t.notifHeading,
-                  badgeCount: notifState.totalUnreadCount,
-                  onTap: () {
-                    ref.read(notificationsProvider.notifier).fetch(page: 1);
-                    showNotificationSheet(context);
-                  },
-                ),
-                const SizedBox(width: 2),
-                _UtilIconButton(
-                  icon: RemixIcons.user3Line,
-                  tooltip: t.navProfile,
-                  isProfile: true,
-                  isActive: currentPath.startsWith(AppRoutes.profile),
-                  onTap: () => showNavbarProfileMenu(
-                    context,
-                    ref,
-                    currentPath: currentPath,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );
@@ -206,8 +261,10 @@ class _UtilIconButton extends StatelessWidget {
                   top: 3,
                   right: 2,
                   child: Container(
-                    constraints:
-                        const BoxConstraints(minWidth: 18, minHeight: 18),
+                    constraints: const BoxConstraints(
+                      minWidth: 18,
+                      minHeight: 18,
+                    ),
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     decoration: BoxDecoration(
                       color: AppColors.coral500,

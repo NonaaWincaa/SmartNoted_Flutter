@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_spacing.dart';
@@ -26,6 +27,7 @@ class AppTextField extends StatefulWidget {
     this.onSubmitted,
     this.validator,
     this.focusNode,
+    this.compact = false,
   });
 
   final TextEditingController? controller;
@@ -45,6 +47,7 @@ class AppTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final FormFieldValidator<String>? validator;
   final FocusNode? focusNode;
+  final bool compact;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -86,12 +89,15 @@ class _AppTextFieldState extends State<AppTextField> {
             hintText: widget.hintText,
             errorText: widget.errorText,
             errorMaxLines: 2,
+            isDense: widget.compact,
+            contentPadding: widget.compact
+                ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
+                : null,
+            prefixIconConstraints: widget.compact
+                ? const BoxConstraints(minWidth: 44, minHeight: 44)
+                : null,
             prefixIcon: widget.prefixIcon != null
-                ? Icon(
-                    widget.prefixIcon,
-                    size: 20,
-                    color: AppColors.muted,
-                  )
+                ? Icon(widget.prefixIcon, size: 20, color: AppColors.muted)
                 : null,
             suffixIcon: widget.isPassword
                 ? IconButton(

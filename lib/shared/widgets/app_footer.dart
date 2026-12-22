@@ -17,11 +17,7 @@ import 'app_brand.dart';
 /// - 6 social icon circles (Instagram, Facebook, X, YouTube, LinkedIn, TikTok)
 /// - Responsive: 1 column on mobile, 2 columns on tablet/desktop (`>= 768px`).
 class AppFooter extends ConsumerWidget {
-  const AppFooter({
-    super.key,
-    this.hasBottomNav = false,
-    this.onBrandTap,
-  });
+  const AppFooter({super.key, this.hasBottomNav = false, this.onBrandTap});
 
   final bool hasBottomNav;
   final VoidCallback? onBrandTap;
@@ -29,7 +25,9 @@ class AppFooter extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppStrings.of(ref.watch(languageProvider));
-    final bottomInset = hasBottomNav ? 0.0 : MediaQuery.paddingOf(context).bottom;
+    final bottomInset = hasBottomNav
+        ? 0.0
+        : MediaQuery.paddingOf(context).bottom;
 
     final brandCol = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,10 +89,7 @@ class AppFooter extends ConsumerWidget {
           text: 'halo@smartnoted.id',
         ),
         const SizedBox(height: 10),
-        const _ContactRow(
-          icon: RemixIcons.phoneLine,
-          text: '0851-9921-3852',
-        ),
+        const _ContactRow(icon: RemixIcons.phoneLine, text: '0851-9921-3852'),
         const SizedBox(height: 26),
         Text(
           t.footerFollowHeading,
@@ -126,9 +121,7 @@ class AppFooter extends ConsumerWidget {
           width: double.infinity,
           decoration: const BoxDecoration(
             color: AppColors.navy900,
-            border: Border(
-              top: BorderSide(color: AppColors.blue600, width: 4),
-            ),
+            border: Border(top: BorderSide(color: AppColors.blue600, width: 4)),
           ),
           padding: EdgeInsets.fromLTRB(
             isWide ? 24 : 20,
@@ -217,35 +210,38 @@ class _AppStorePill extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 22, color: AppColors.surface),
-          const SizedBox(width: 10),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: AppTextStyles.caption.copyWith(
-                  color: AppColors.blue100,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  height: 1.2,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 22, color: AppColors.surface),
+            const SizedBox(width: 10),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.blue100,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    height: 1.2,
+                  ),
                 ),
-              ),
-              Text(
-                platform,
-                style: AppTextStyles.cardTitle.copyWith(
-                  color: AppColors.surface,
-                  fontSize: 15,
-                  height: 1.15,
+                Text(
+                  platform,
+                  style: AppTextStyles.cardTitle.copyWith(
+                    color: AppColors.surface,
+                    fontSize: 15,
+                    height: 1.15,
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

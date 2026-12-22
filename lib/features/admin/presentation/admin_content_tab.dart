@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/network/api_client.dart';
+import '../../../core/l10n/app_language.dart';
+import '../../../core/l10n/app_translations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
@@ -15,7 +16,9 @@ import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/loading_spinner.dart';
 import '../../../shared/widgets/noti_mascot.dart';
+import '../data/admin_repository.dart';
 import 'admin_shared.dart';
+import 'widgets/admin_content_item_card.dart';
 
 /// Read-only port of `ContentTab.jsx` matching `admin-konten.png`.
 /// Queries `GET /api/admin/content/{module}` (kalender, cloud, kolaborasi).
@@ -25,7 +28,7 @@ class AdminContentTab extends ConsumerStatefulWidget {
     required this.subtab,
     required this.refreshTick,
     required this.onSubtabChange,
-    this.isEn = false,
+    required this.isEn,
   });
 
   final String subtab;
@@ -85,21 +88,17 @@ class _AdminContentTabState extends ConsumerState<AdminContentTab> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() {
       _loading = true;
       _error = '';
     });
 
     try {
-      final res = await ref.read(dioProvider).get<Map<String, dynamic>>(
-        '/admin/content/${widget.subtab}',
-        queryParameters: {
-          if (_search.isNotEmpty) 'search': _search,
-          'page': _page,
-          'per_page': 10,
-        },
-      );
-      final data = res.data?['data'] as Map<String, dynamic>? ?? const {};
+      final data = await ref
+          .read(adminRepositoryProvider)
+          .getContent(widget.subtab, page: _page, search: _search);
+
       final meta = data['meta'] as Map<String, dynamic>? ?? const {};
 
       if (!mounted) return;
@@ -115,13 +114,9 @@ class _AdminContentTabState extends ConsumerState<AdminContentTab> {
       });
     } catch (e) {
       if (!mounted) return;
+      final s = AppStrings.of(widget.isEn ? AppLanguage.en : AppLanguage.id);
       setState(() {
-        _error = ApiException.messageOf(
-          e,
-          fallback: widget.isEn
-              ? 'Failed to load content.'
-              : 'Gagal memuat daftar konten.',
-        );
+        _error = ApiException.messageOf(e, fallback: s.adminFailedLoadContent);
         _loading = false;
       });
     }
@@ -129,28 +124,26 @@ class _AdminContentTabState extends ConsumerState<AdminContentTab> {
 
   void _inspectItem(Map<String, dynamic> item) {
     final isEn = widget.isEn;
+    final s = AppStrings.of(isEn ? AppLanguage.en : AppLanguage.id);
     final owner = item['owner'] as Map<String, dynamic>?;
     final ownerText = owner != null
         ? '${owner['name'] ?? '-'}${owner['email'] != null ? ' (${owner['email']})' : ''}'
         : '-';
 
     final rows = <(String, String)>[
-      (isEn ? 'Title' : 'Judul', item['title']?.toString() ?? '-'),
-      (isEn ? 'Owner' : 'Pemilik', ownerText),
+      (s.adminTitleLabel, item['title']?.toString() ?? '-'),
+      (s.adminOwnerLabel, ownerText),
       if (widget.subtab == 'kalender') ...[
+        (s.adminPriorityLabel, _priorityLabel(item['priority']?.toString(), s)),
         (
-          isEn ? 'Priority' : 'Prioritas',
-          _priorityLabel(item['priority']?.toString(), isEn),
-        ),
-        (
-          isEn ? 'Schedule' : 'Jadwal',
+          s.adminScheduleLabel,
           '${item['date'] ?? '-'}${item['time'] != null ? ' · ${item['time']}' : ''}',
         ),
       ],
       if (widget.subtab == 'cloud') ...[
-        (isEn ? 'Type' : 'Jenis', item['type']?.toString() ?? '-'),
+        (s.adminTypeLabel, item['type']?.toString() ?? '-'),
         (
-          isEn ? 'Size' : 'Ukuran',
+          s.adminSizeLabel,
           ((item['size_bytes'] as num?)?.toInt() ?? 0) > 0
               ? adminFormatStorage(
                   (item['size_bytes'] as num).toInt(),
@@ -160,32 +153,29 @@ class _AdminContentTabState extends ConsumerState<AdminContentTab> {
         ),
       ],
       if (widget.subtab == 'kolaborasi') ...[
+        (s.adminRoomCodeLabel, item['meeting_code']?.toString() ?? '-'),
         (
-          isEn ? 'Room code' : 'Kode room',
-          item['meeting_code']?.toString() ?? '-',
-        ),
-        (
-          isEn ? 'Status' : 'Status',
+          s.adminStatusLabel,
           item['is_active'] == true
-              ? (isEn ? 'Active' : 'Aktif')
-              : (isEn ? 'Inactive' : 'Nonaktif'),
+              ? s.adminStatusActive
+              : s.adminStatusInactive,
         ),
         (
-          isEn ? 'Members' : 'Anggota',
+          s.adminMembersLabel,
           '${(item['members_count'] as num?)?.toInt() ?? 0}',
         ),
         (
-          isEn ? 'Last message' : 'Pesan terakhir',
+          s.adminLastMessageLabel,
           item['last_message_at'] != null
               ? adminFormatDateTime(
                   item['last_message_at']?.toString(),
                   isEn: isEn,
                 )
-              : (isEn ? 'No messages' : 'Belum ada pesan'),
+              : s.adminNoMessages,
         ),
       ],
       (
-        isEn ? 'Created' : 'Dibuat',
+        s.adminCreatedLabel,
         adminFormatDateTime(item['created_at']?.toString(), isEn: isEn),
       ),
     ];
@@ -205,7 +195,7 @@ class _AdminContentTabState extends ConsumerState<AdminContentTab> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                isEn ? 'Metadata Details' : 'Detail Metadata',
+                s.adminMetadataDetails,
                 style: AppTextStyles.cardTitle.copyWith(fontSize: 18),
               ),
             ),
@@ -234,12 +224,7 @@ class _AdminContentTabState extends ConsumerState<AdminContentTab> {
                     ),
                   ),
                 const Divider(color: AppColors.line),
-                Text(
-                  isEn
-                      ? 'Privacy: task notes and chat messages are never displayed here.'
-                      : 'Privasi: isi catatan tugas dan pesan chat tidak ditampilkan di sini.',
-                  style: AppTextStyles.caption,
-                ),
+                Text(s.adminPrivacyNote, style: AppTextStyles.caption),
               ],
             ),
           ),
@@ -248,7 +233,7 @@ class _AdminContentTabState extends ConsumerState<AdminContentTab> {
           AppButton(
             size: AppButtonSize.sm,
             onPressed: () => Navigator.of(dialogCtx).pop(),
-            child: Text(isEn ? 'Close' : 'Tutup'),
+            child: Text(s.adminClose),
           ),
         ],
       ),
@@ -258,6 +243,7 @@ class _AdminContentTabState extends ConsumerState<AdminContentTab> {
   @override
   Widget build(BuildContext context) {
     final isEn = widget.isEn;
+    final s = AppStrings.of(isEn ? AppLanguage.en : AppLanguage.id);
     final subtabs = <(String key, String label)>[
       ('kalender', isEn ? 'Calendar' : 'Kalender'),
       ('cloud', 'Cloud'),
@@ -280,23 +266,14 @@ class _AdminContentTabState extends ConsumerState<AdminContentTab> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (final s in subtabs) ...[
-                          AdminFilterChip(
-                            label: s.$2,
-                            active: widget.subtab == s.$1,
-                            onTap: () => widget.onSubtabChange(s.$1),
-                          ),
-                          const SizedBox(width: 8),
-                        ],
-                      ],
-                    ),
+                    for (final st in subtabs)
+                      AdminFilterChip(
+                        label: st.$2,
+                        active: widget.subtab == st.$1,
+                        onTap: () => widget.onSubtabChange(st.$1),
+                      ),
                     Text(
-                      isEn
-                          ? 'Total $_total items (read-only)'
-                          : 'Total $_total item (baca saja)',
+                      s.adminTotalItems(_total),
                       style: AppTextStyles.caption,
                     ),
                   ],
@@ -304,8 +281,7 @@ class _AdminContentTabState extends ConsumerState<AdminContentTab> {
                 const SizedBox(height: 12),
                 AppTextField(
                   controller: _searchCtrl,
-                  hintText:
-                      isEn ? 'Search content...' : 'Cari konten atau pemilik...',
+                  hintText: s.adminSearchContentHint,
                   prefixIcon: RemixIcons.searchLine,
                 ),
               ],
@@ -315,33 +291,21 @@ class _AdminContentTabState extends ConsumerState<AdminContentTab> {
           if (_loading)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
-              child: Center(
-                child: LoadingSpinner(
-                  text: isEn ? 'Loading content...' : 'Memuat konten...',
-                ),
-              ),
+              child: Center(child: LoadingSpinner(text: s.adminLoadingContent)),
             )
           else if (_error.isNotEmpty)
             Padding(
               padding: const EdgeInsets.all(16),
-              child: AdminErrorBox(
-                message: _error,
-                onRetry: _load,
-                isEn: isEn,
-              ),
+              child: AdminErrorBox(message: _error, onRetry: _load, isEn: isEn),
             )
           else if (_items.isEmpty)
             Padding(
               padding: const EdgeInsets.all(16),
               child: EmptyState(
-                title: isEn ? 'No items found' : 'Tidak ada konten',
+                title: s.adminNoItemsFound,
                 description: _search.isNotEmpty
-                    ? (isEn
-                        ? 'Try another search keyword.'
-                        : 'Coba gunakan kata kunci lain.')
-                    : (isEn
-                        ? 'No records in this module yet.'
-                        : 'Belum ada data di modul ini.'),
+                    ? s.adminTryAnotherSearch
+                    : s.adminNoRecordsInModule,
                 visual: NotiMascot(
                   expression: _search.isNotEmpty
                       ? NotiExpression.bingung
@@ -360,120 +324,21 @@ class _AdminContentTabState extends ConsumerState<AdminContentTab> {
               separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (_, idx) {
                 final item = _items[idx];
-                final title = item['title']?.toString() ?? '-';
-                final owner = item['owner'] as Map<String, dynamic>?;
-                final ownerName = owner?['name']?.toString() ?? '-';
-                final created = adminFormatDateTime(
-                  item['created_at']?.toString(),
+                final p = item['priority']?.toString() ?? 'medium';
+
+                return AdminContentItemCard(
+                  item: item,
+                  subtab: widget.subtab,
+                  onInspect: () => _inspectItem(item),
                   isEn: isEn,
-                );
-                final icon = widget.subtab == 'cloud'
-                    ? RemixIcons.fileTextLine
-                    : widget.subtab == 'kolaborasi'
-                        ? RemixIcons.chatSmile2Line
-                        : RemixIcons.calendarEventLine;
-
-                Widget badge;
-                if (widget.subtab == 'kalender') {
-                  final p = item['priority']?.toString() ?? 'medium';
-                  final lbl = _priorityLabel(p, isEn);
-                  badge = p == 'high'
-                      ? AdminPill.danger(lbl)
-                      : p == 'low'
-                          ? AdminPill.muted(lbl)
-                          : AdminPill.warning(lbl);
-                } else if (widget.subtab == 'cloud') {
-                  badge = AdminPill.muted(item['type']?.toString() ?? 'FILE');
-                } else {
-                  badge = item['is_active'] == true
-                      ? AdminPill.success(
-                          isEn ? 'Active' : 'Aktif',
-                          dotColor: AppColors.mint500,
-                        )
-                      : AdminPill.muted(
-                          isEn ? 'Inactive' : 'Nonaktif',
-                          dotColor: AppColors.muted,
-                        );
-                }
-
-                return Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: AppRadius.smAll,
-                    border: Border.all(color: AppColors.line, width: 1.5),
+                  formattedDate: adminFormatDateTime(
+                    item['created_at']?.toString(),
+                    isEn: isEn,
                   ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: AppColors.blueIce,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: AppColors.line, width: 1),
-                        ),
-                        child: Icon(icon, size: 18, color: AppColors.blue600),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.label.copyWith(fontSize: 14),
-                            ),
-                            const SizedBox(height: 3),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 4,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    AdminAvatar(name: ownerName, size: 20),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      ownerName,
-                                      style: AppTextStyles.caption,
-                                    ),
-                                  ],
-                                ),
-                                badge,
-                                Text(created, style: AppTextStyles.caption),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(8),
-                        onTap: () => _inspectItem(item),
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: AppColors.lineStrong,
-                              width: 1.5,
-                            ),
-                          ),
-                          child: const Icon(
-                            RemixIcons.eyeLine,
-                            size: 18,
-                            color: AppColors.navy900,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  priorityLabel: _priorityLabel(p, s),
+                  activeLabel: item['is_active'] == true
+                      ? s.adminStatusActive
+                      : s.adminStatusInactive,
                 );
               },
             ),
@@ -496,8 +361,8 @@ class _AdminContentTabState extends ConsumerState<AdminContentTab> {
   }
 }
 
-String _priorityLabel(String? p, bool isEn) => switch (p) {
-      'high' => isEn ? 'High' : 'Tinggi',
-      'low' => isEn ? 'Low' : 'Rendah',
-      _ => isEn ? 'Medium' : 'Sedang',
-    };
+String _priorityLabel(String? p, AppStrings s) => switch (p) {
+  'high' => s.adminPriorityHigh,
+  'low' => s.adminPriorityLow,
+  _ => s.adminPriorityMedium,
+};

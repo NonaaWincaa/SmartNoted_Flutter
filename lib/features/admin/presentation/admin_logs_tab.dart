@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/network/api_client.dart';
+import '../../../core/l10n/app_language.dart';
+import '../../../core/l10n/app_translations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/loading_spinner.dart';
 import '../../../shared/widgets/noti_mascot.dart';
+import '../data/admin_repository.dart';
 import 'admin_shared.dart';
+import 'widgets/admin_log_card.dart';
 
 /// Port of `LogsTab.jsx` matching `admin-log.png`.
 /// Queries `GET /api/admin/logs`.
@@ -19,7 +20,7 @@ class AdminLogsTab extends ConsumerStatefulWidget {
   const AdminLogsTab({
     super.key,
     required this.refreshTick,
-    this.isEn = false,
+    required this.isEn,
   });
 
   final int refreshTick;
@@ -53,17 +54,14 @@ class _AdminLogsTabState extends ConsumerState<AdminLogsTab> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() {
       _loading = true;
       _error = '';
     });
 
     try {
-      final res = await ref.read(dioProvider).get<Map<String, dynamic>>(
-        '/admin/logs',
-        queryParameters: {'page': _page, 'per_page': 10},
-      );
-      final data = res.data?['data'] as Map<String, dynamic>? ?? const {};
+      final data = await ref.read(adminRepositoryProvider).getLogs(page: _page);
       final meta = data['meta'] as Map<String, dynamic>? ?? const {};
 
       if (!mounted) return;
@@ -79,13 +77,9 @@ class _AdminLogsTabState extends ConsumerState<AdminLogsTab> {
       });
     } catch (e) {
       if (!mounted) return;
+      final s = AppStrings.of(widget.isEn ? AppLanguage.en : AppLanguage.id);
       setState(() {
-        _error = ApiException.messageOf(
-          e,
-          fallback: widget.isEn
-              ? 'Failed to load activity logs.'
-              : 'Gagal memuat log aktivitas.',
-        );
+        _error = ApiException.messageOf(e, fallback: s.adminFailedLoadLogs);
         _loading = false;
       });
     }
@@ -94,6 +88,7 @@ class _AdminLogsTabState extends ConsumerState<AdminLogsTab> {
   @override
   Widget build(BuildContext context) {
     final isEn = widget.isEn;
+    final s = AppStrings.of(isEn ? AppLanguage.en : AppLanguage.id);
 
     return AppCard(
       padding: AppCardPadding.none,
@@ -109,23 +104,20 @@ class _AdminLogsTabState extends ConsumerState<AdminLogsTab> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isEn ? 'Admin Action History' : 'Riwayat Tindakan Admin',
+                        s.adminActionHistoryTitle,
                         style: AppTextStyles.cardTitle.copyWith(fontSize: 17),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        isEn
-                            ? 'Audit log of role changes, deletions, and announcements'
-                            : 'Audit perubahan peran, penghapusan akun, dan pesan admin',
+                        s.adminActionHistoryDesc,
                         style: AppTextStyles.caption,
                       ),
                     ],
                   ),
                 ),
-                Text(
-                  isEn ? 'Total $_total records' : 'Total $_total catatan',
-                  style: AppTextStyles.caption,
-                ),
+                if (MediaQuery.sizeOf(context).width >= 600)
+                  const SizedBox(width: 16),
+                Text(s.adminTotalRecords(_total), style: AppTextStyles.caption),
               ],
             ),
           ),
@@ -133,29 +125,19 @@ class _AdminLogsTabState extends ConsumerState<AdminLogsTab> {
           if (_loading)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
-              child: Center(
-                child: LoadingSpinner(
-                  text: isEn ? 'Loading logs...' : 'Memuat log...',
-                ),
-              ),
+              child: Center(child: LoadingSpinner(text: s.adminLoadingLogs)),
             )
           else if (_error.isNotEmpty)
             Padding(
               padding: const EdgeInsets.all(16),
-              child: AdminErrorBox(
-                message: _error,
-                onRetry: _load,
-                isEn: isEn,
-              ),
+              child: AdminErrorBox(message: _error, onRetry: _load, isEn: isEn),
             )
           else if (_items.isEmpty)
             Padding(
               padding: const EdgeInsets.all(16),
               child: EmptyState(
-                title: isEn ? 'No logs yet' : 'Belum ada log aktivitas',
-                description: isEn
-                    ? 'Admin actions will be recorded automatically here.'
-                    : 'Tindakan admin akan tercatat otomatis di sini.',
+                title: s.adminNoLogsYet,
+                description: s.adminNoLogsYetDesc,
                 visual: const NotiMascot(
                   expression: NotiExpression.tidur,
                   size: 64,
@@ -176,77 +158,21 @@ class _AdminLogsTabState extends ConsumerState<AdminLogsTab> {
                 final actionLabel = _actionLabel(
                   action,
                   log['action_label']?.toString(),
-                  isEn,
+                  s,
                 );
-                final meta = log['meta'] as Map<String, dynamic>? ?? const {};
 
-                return Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: AppRadius.smAll,
-                    border: Border.all(color: AppColors.line, width: 1.5),
+                return AdminLogCard(
+                  log: log,
+                  isEn: isEn,
+                  actionLabel: actionLabel,
+                  formattedDate: adminFormatDateTime(
+                    log['created_at']?.toString(),
+                    isEn: isEn,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          action == 'delete_user'
-                              ? AdminPill.danger(actionLabel)
-                              : AdminPill.info(actionLabel),
-                          Text(
-                            adminFormatDateTime(
-                              log['created_at']?.toString(),
-                              isEn: isEn,
-                            ),
-                            style: AppTextStyles.caption,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        log['target_name']?.toString() ?? '-',
-                        style: AppTextStyles.label.copyWith(fontSize: 14.5),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${isEn ? 'By' : 'Oleh'}: ${log['admin_name'] ?? 'Admin'}',
-                        style: AppTextStyles.caption,
-                      ),
-                      const SizedBox(height: 6),
-                      if (action == 'update_role')
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            AdminPill.muted(meta['old_role']?.toString() ?? '-'),
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 6),
-                              child: Icon(
-                                RemixIcons.arrowRightLine,
-                                size: 14,
-                                color: AppColors.muted,
-                              ),
-                            ),
-                            AdminPill.info(meta['new_role']?.toString() ?? '-'),
-                          ],
-                        )
-                      else if (action == 'delete_user')
-                        Text(
-                          '${meta['role'] ?? '-'} · ${meta['target_email'] ?? ''}',
-                          style: AppTextStyles.caption,
-                        )
-                      else if (action == 'send_announcement' ||
-                          action == 'revoke_announcement')
-                        Text(
-                          '${meta['type'] ?? '-'} · ${meta['recipients_count'] ?? 0} ${isEn ? 'recipients' : 'penerima'}',
-                          style: AppTextStyles.caption,
-                        ),
-                    ],
+                  byLabel: s.adminByLabel(
+                    log['admin_name']?.toString() ?? 'Admin',
                   ),
+                  recipientsLabel: s.adminRecipientsLabel,
                 );
               },
             ),
@@ -255,7 +181,7 @@ class _AdminLogsTabState extends ConsumerState<AdminLogsTab> {
               lastPage: _lastPage,
               perPage: _perPage,
               total: _total,
-              itemLabel: isEn ? 'records' : 'catatan',
+              itemLabel: s.adminLogsItemLabel,
               isEn: isEn,
               onPageChange: (next) {
                 _page = next;
@@ -269,11 +195,11 @@ class _AdminLogsTabState extends ConsumerState<AdminLogsTab> {
   }
 }
 
-String _actionLabel(String action, String? fallback, bool isEn) =>
+String _actionLabel(String action, String? fallback, AppStrings s) =>
     switch (action) {
-      'update_role' => isEn ? 'Update role' : 'Ubah peran',
-      'delete_user' => isEn ? 'Delete user' : 'Hapus pengguna',
-      'send_announcement' => isEn ? 'Send message' : 'Kirim pesan',
-      'revoke_announcement' => isEn ? 'Revoke message' : 'Tarik pesan',
+      'update_role' => s.adminActionUpdateRole,
+      'delete_user' => s.adminActionDeleteUser,
+      'send_announcement' => s.adminActionSendMessage,
+      'revoke_announcement' => s.adminActionRevokeMessage,
       _ => fallback ?? action,
     };

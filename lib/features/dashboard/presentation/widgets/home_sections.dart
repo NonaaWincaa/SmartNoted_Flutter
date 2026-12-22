@@ -29,6 +29,44 @@ class HomeTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final stackMobileNav =
+        !isWide &&
+        maxWidth < 380 &&
+        MediaQuery.textScalerOf(context).scale(1) > 1;
+    final loginButton = TextButton(
+      onPressed: onLoginTap,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(44, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+      ),
+      child: Text(
+        t.homeLoginBtn,
+        style: AppTextStyles.label.copyWith(
+          color: AppColors.navy900,
+          fontSize: 15,
+        ),
+      ),
+    );
+    final registerButton = AppButton(
+      variant: AppButtonVariant.accent,
+      size: AppButtonSize.sm,
+      onPressed: onRegisterTap,
+      child: Text(t.homeRegisterBtn),
+    );
+    final mobileBrand = Expanded(
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [const AppBrand()],
+          ),
+        ),
+      ),
+    );
+
     return Container(
       decoration: BoxDecoration(
         color: AppColors.bg.withValues(alpha: 0.92),
@@ -42,66 +80,63 @@ class HomeTopBar extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: SizedBox(
-              height: isWide ? 76 : 68,
+              height: isWide
+                  ? 76
+                  : stackMobileNav
+                  ? 148
+                  : 68,
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: isWide ? 24 : 14),
-                child: Row(
-                  children: [
-                    if (isWide) ...[
-                      const AppBrand(),
-                      const Spacer(),
-                      TextButton(
-                        onPressed: onFeaturesTap,
-                        child: Text(
-                          t.homeNavFeatures,
-                          style: AppTextStyles.label.copyWith(
-                            color: AppColors.navy900,
-                            fontSize: 15,
+                child: stackMobileNav
+                    ? Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Row(children: [mobileBrand]),
+                          const SizedBox(height: 16),
+                          Wrap(
+                            alignment: WrapAlignment.end,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 12,
+                            runSpacing: 4,
+                            children: [loginButton, registerButton],
                           ),
-                        ),
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          if (isWide) ...[
+                            const AppBrand(),
+                            const Spacer(),
+                            TextButton(
+                              onPressed: onFeaturesTap,
+                              child: Text(
+                                t.homeNavFeatures,
+                                style: AppTextStyles.label.copyWith(
+                                  color: AppColors.navy900,
+                                  fontSize: 15,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            TextButton(
+                              onPressed: onStepsTap,
+                              child: Text(
+                                t.homeNavSteps,
+                                style: AppTextStyles.label.copyWith(
+                                  color: AppColors.navy900,
+                                  fontSize: 15,
+                                ),
+                              ),
+                            ),
+                            const Spacer(),
+                          ] else
+                            mobileBrand,
+                          if (!isWide) const SizedBox(width: 16),
+                          loginButton,
+                          const SizedBox(width: 12),
+                          registerButton,
+                        ],
                       ),
-                      const SizedBox(width: 12),
-                      TextButton(
-                        onPressed: onStepsTap,
-                        child: Text(
-                          t.homeNavSteps,
-                          style: AppTextStyles.label.copyWith(
-                            color: AppColors.navy900,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
-                      const Spacer(),
-                    ] else
-                      const Expanded(
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: AppBrand(),
-                        ),
-                      ),
-                    TextButton(
-                      onPressed: onLoginTap,
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(44, 44),
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                      ),
-                      child: Text(
-                        t.homeLoginBtn,
-                        style: AppTextStyles.label.copyWith(
-                          color: AppColors.navy900,
-                          fontSize: 15,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    AppButton(
-                      variant: AppButtonVariant.accent,
-                      size: AppButtonSize.sm,
-                      onPressed: onRegisterTap,
-                      child: Text(t.homeRegisterBtn),
-                    ),
-                  ],
-                ),
               ),
             ),
           ),
@@ -170,67 +205,119 @@ class HomeFeaturesBand extends StatelessWidget {
               ),
               SizedBox(height: isWide ? 40 : 28),
               if (isWide) ...[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 7,
-                      child: FeatureScrollReveal(
-                        scrollController: scrollController,
-                        child: HomeFeatureCard(
-                          feature: features[0],
-                          minHeight: 215,
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 7,
+                        child: FeatureScrollReveal(
+                          scrollController: scrollController,
+                          child: HomeFeatureCard(
+                            feature: features[0],
+                            minHeight: 215,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 24),
-                    Expanded(
-                      flex: 5,
-                      child: FeatureScrollReveal(
-                        scrollController: scrollController,
-                        child: HomeFeatureCard(
-                          feature: features[1],
-                          minHeight: 215,
+                      const SizedBox(width: 24),
+                      Expanded(
+                        flex: 5,
+                        child: FeatureScrollReveal(
+                          scrollController: scrollController,
+                          child: HomeFeatureCard(
+                            feature: features[1],
+                            minHeight: 215,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 24),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 5,
-                      child: FeatureScrollReveal(
-                        scrollController: scrollController,
-                        child: HomeFeatureCard(
-                          feature: features[2],
-                          minHeight: 215,
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 5,
+                        child: FeatureScrollReveal(
+                          scrollController: scrollController,
+                          child: HomeFeatureCard(
+                            feature: features[2],
+                            minHeight: 215,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 24),
-                    Expanded(
-                      flex: 7,
-                      child: FeatureScrollReveal(
-                        scrollController: scrollController,
-                        child: HomeFeatureCard(
-                          feature: features[3],
-                          minHeight: 215,
+                      const SizedBox(width: 24),
+                      Expanded(
+                        flex: 7,
+                        child: FeatureScrollReveal(
+                          scrollController: scrollController,
+                          child: HomeFeatureCard(
+                            feature: features[3],
+                            minHeight: 215,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ] else
-                for (final f in features) ...[
-                  FeatureScrollReveal(
-                    scrollController: scrollController,
-                    child: HomeFeatureCard(feature: f),
-                  ),
-                  const SizedBox(height: 16),
-                ],
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    if (constraints.maxWidth < 340) {
+                      return Column(
+                        children: [
+                          for (final f in features) ...[
+                            FeatureScrollReveal(
+                              scrollController: scrollController,
+                              child: HomeFeatureCard(feature: f),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                        ],
+                      );
+                    }
+                    const gap = 12.0;
+                    final cardWidth = (constraints.maxWidth - gap) / 2;
+                    return Column(
+                      children: [
+                        for (int i = 0; i < features.length; i += 2) ...[
+                          IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                SizedBox(
+                                  width: cardWidth,
+                                  child: FeatureScrollReveal(
+                                    scrollController: scrollController,
+                                    child: HomeFeatureCard(
+                                      feature: features[i],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: gap),
+                                SizedBox(
+                                  width: cardWidth,
+                                  child: i + 1 < features.length
+                                      ? FeatureScrollReveal(
+                                          scrollController: scrollController,
+                                          child: HomeFeatureCard(
+                                            feature: features[i + 1],
+                                          ),
+                                        )
+                                      : const SizedBox(),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (i + 2 < features.length)
+                            const SizedBox(height: gap),
+                        ],
+                      ],
+                    );
+                  },
+                ),
             ],
           ),
         ),

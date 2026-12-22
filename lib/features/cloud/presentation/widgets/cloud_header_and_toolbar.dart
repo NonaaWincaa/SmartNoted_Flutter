@@ -28,14 +28,15 @@ class CloudHeaderBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final usedPct =
-        quotaBytes > 0 ? (usedBytes / quotaBytes).clamp(0.0, 1.0) : 0.0;
+    final usedPct = quotaBytes > 0
+        ? (usedBytes / quotaBytes).clamp(0.0, 1.0)
+        : 0.0;
     final pctInt = (usedPct * 100).round();
     final quotaHint = pctInt > 90
         ? t.cloudQuotaCritical
         : pctInt > 80
-            ? t.cloudQuotaWarm
-            : t.cloudQuotaPlenty;
+        ? t.cloudQuotaWarm
+        : t.cloudQuotaPlenty;
 
     final headerText = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,12 +94,14 @@ class CloudHeaderBanner extends StatelessWidget {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: FractionallySizedBox(
-                  widthFactor:
-                      usedPct < 0.01 && usedBytes > 0 ? 0.015 : usedPct,
+                  widthFactor: usedPct < 0.01 && usedBytes > 0
+                      ? 0.015
+                      : usedPct,
                   child: Container(
                     decoration: BoxDecoration(
-                      color:
-                          pctInt > 90 ? AppColors.coral500 : AppColors.blue600,
+                      color: pctInt > 90
+                          ? AppColors.coral500
+                          : AppColors.blue600,
                       borderRadius: AppRadius.pillAll,
                     ),
                   ),
@@ -130,11 +133,7 @@ class CloudHeaderBanner extends StatelessWidget {
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                headerText,
-                const SizedBox(height: 16),
-                quotaCard,
-              ],
+              children: [headerText, const SizedBox(height: 16), quotaCard],
             ),
     );
   }
@@ -285,34 +284,25 @@ class CloudToolbar extends StatelessWidget {
             Row(
               children: [
                 Expanded(child: searchField),
-                if (!loading) ...[
-                  const SizedBox(width: 16),
-                  summaryText,
-                ],
+                if (!loading) ...[const SizedBox(width: 16), summaryText],
               ],
             )
           else ...[
             searchField,
-            if (!loading) ...[
-              const SizedBox(height: 8),
-              summaryText,
-            ],
+            if (!loading) ...[const SizedBox(height: 8), summaryText],
           ],
           const SizedBox(height: 12),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final f in filters) ...[
-                  _FilterPill(
-                    label: f.$2,
-                    active: activeFilter == f.$1,
-                    onTap: () => onFilterChanged(f.$1),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-              ],
-            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final f in filters)
+                _FilterPill(
+                  label: f.$2,
+                  active: activeFilter == f.$1,
+                  onTap: () => onFilterChanged(f.$1),
+                ),
+            ],
           ),
         ],
       ),

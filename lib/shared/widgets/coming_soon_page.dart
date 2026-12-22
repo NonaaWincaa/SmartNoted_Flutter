@@ -2,18 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/l10n/app_language.dart';
-import '../../../core/l10n/app_translations.dart';
-import '../../../core/routes/app_routes.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_text_styles.dart';
-import '../../../shared/widgets/app_badge.dart';
-import '../../../shared/widgets/app_button.dart';
-import '../../../shared/widgets/app_card.dart';
-import '../../../shared/widgets/noti_mascot.dart';
-import '../../../shared/widgets/page_background.dart';
+import '../../core/l10n/app_language.dart';
+import '../../core/l10n/app_translations.dart';
+import '../../core/routes/app_routes.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_text_styles.dart';
+import 'app_badge.dart';
+import 'app_button.dart';
+import 'app_card.dart';
+import 'noti_mascot.dart';
+import 'page_background.dart';
 
 /// Placeholder page for `/calendar` and `/collaboration` while those modules
 /// are built by another team member. Displays a sleeping Noti mascot and the
@@ -38,10 +38,11 @@ class ComingSoonPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppStrings.of(ref.watch(languageProvider));
     final palette = PagePalette.forKey(pageKey);
+    final isDesktop = MediaQuery.sizeOf(context).width >= 900;
 
     final card = Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.pagePadding,
+        horizontal: isDesktop ? 24 : AppSpacing.pagePadding,
         vertical: embedded ? 40 : 24,
       ),
       child: Center(
@@ -62,10 +63,7 @@ class ComingSoonPage extends ConsumerWidget {
                   borderColor: palette.accent,
                 ),
                 const SizedBox(height: 16),
-                const NotiMascot(
-                  expression: NotiExpression.tidur,
-                  size: 132,
-                ),
+                const NotiMascot(expression: NotiExpression.tidur, size: 132),
                 const SizedBox(height: 12),
                 Text(
                   title,
@@ -99,9 +97,7 @@ class ComingSoonPage extends ConsumerWidget {
       body: PageBackground(
         page: pageKey,
         child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(child: card),
-          ),
+          child: Center(child: SingleChildScrollView(child: card)),
         ),
       ),
     );

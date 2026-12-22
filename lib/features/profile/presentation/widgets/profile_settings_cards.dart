@@ -50,40 +50,82 @@ class ProfileSecurityCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 22),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              AppButton(
-                size: AppButtonSize.sm,
-                variant: AppButtonVariant.secondary,
-                onPressed: null,
-                child: Text(t.profileChangePassword),
-              ),
-              Text(
-                t.profileComingSoon,
-                style: AppTextStyles.caption.copyWith(
-                  color: AppColors.muted,
-                  fontWeight: FontWeight.w600,
+          if (MediaQuery.sizeOf(context).width >= 900)
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AppButton(
+                      size: AppButtonSize.sm,
+                      variant: AppButtonVariant.secondary,
+                      onPressed: null,
+                      child: Text(t.profileChangePassword),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      t.profileComingSoon,
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppColors.muted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              TextButton.icon(
-                onPressed: onLogoutTap,
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.dangerDark,
-                  minimumSize: const Size(44, 44),
-                ),
-                icon: const Icon(RemixIcons.logoutBoxRLine, size: 18),
-                label: Text(
-                  t.profileLogOut,
-                  style: AppTextStyles.label.copyWith(
-                    color: AppColors.dangerDark,
+                TextButton.icon(
+                  onPressed: onLogoutTap,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.dangerDark,
+                    minimumSize: const Size(44, 44),
+                  ),
+                  icon: const Icon(RemixIcons.logoutBoxRLine, size: 18),
+                  label: Text(
+                    t.profileLogOut,
+                    style: AppTextStyles.label.copyWith(
+                      color: AppColors.dangerDark,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            )
+          else
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                AppButton(
+                  size: AppButtonSize.sm,
+                  variant: AppButtonVariant.secondary,
+                  onPressed: null,
+                  child: Text(t.profileChangePassword),
+                ),
+                Text(
+                  t.profileComingSoon,
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.muted,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: onLogoutTap,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.dangerDark,
+                    minimumSize: const Size(44, 44),
+                  ),
+                  icon: const Icon(RemixIcons.logoutBoxRLine, size: 18),
+                  label: Text(
+                    t.profileLogOut,
+                    style: AppTextStyles.label.copyWith(
+                      color: AppColors.dangerDark,
+                    ),
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );
@@ -115,18 +157,21 @@ class ProfileNotificationsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               const _TopicIconBox(
                 icon: RemixIcons.notification3Line,
                 bg: AppColors.amberNotifSoft,
                 fg: AppColors.sunInk,
               ),
-              const SizedBox(width: 12),
-              Expanded(
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 120),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       t.profileNotifTitle,
@@ -221,20 +266,25 @@ class ProfilePrivacyCard extends StatelessWidget {
           ),
           TextButton(
             onPressed: onOpenCloud,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  t.profileViewMyFiles,
-                  style: AppTextStyles.label.copyWith(color: AppColors.blue600),
-                ),
-                const SizedBox(width: 4),
-                const Icon(
-                  RemixIcons.arrowRightSLine,
-                  size: 18,
-                  color: AppColors.blue600,
-                ),
-              ],
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    t.profileViewMyFiles,
+                    style: AppTextStyles.label.copyWith(
+                      color: AppColors.blue600,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  const Icon(
+                    RemixIcons.arrowRightSLine,
+                    size: 18,
+                    color: AppColors.blue600,
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -244,11 +294,7 @@ class ProfilePrivacyCard extends StatelessWidget {
 }
 
 class _TopicIconBox extends StatelessWidget {
-  const _TopicIconBox({
-    required this.icon,
-    required this.bg,
-    required this.fg,
-  });
+  const _TopicIconBox({required this.icon, required this.bg, required this.fg});
 
   final IconData icon;
   final Color bg;

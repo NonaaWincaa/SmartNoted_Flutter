@@ -88,7 +88,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
 
       final rawNotifs = summaryRes['notifications'];
       if (rawNotifs is List) {
-        ref.read(notificationsProvider.notifier).setSystemNotifications(
+        ref
+            .read(notificationsProvider.notifier)
+            .setSystemNotifications(
               rawNotifs
                   .whereType<Map<String, dynamic>>()
                   .map(AppNotificationItem.fromSystemJson)
@@ -137,104 +139,105 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     final displayName = (user?.displayName.isNotEmpty == true)
         ? user!.displayName
         : t.dashboardDefaultName;
+    final greeting = t.dashboardGreeting(displayName);
+    final nameStart = greeting.indexOf(displayName);
 
     Widget buildTasksPanel({required bool stretch}) => DashboardPanel(
-          stretch: stretch,
-          headerColor: AppColors.blue600,
-          headerFg: AppColors.surface,
-          icon: RemixIcons.calendarTodoLine,
-          title: t.dashboardTasksTitle,
-          statValue: _loading ? '...' : '$_totalTasks',
-          statUnit: t.dashboardTasksUnit,
-          footerLabel: t.dashboardTasksFooter,
-          onFooterTap: () => context.go(AppRoutes.calendar),
-          body: _loading
-              ? const Center(child: LoadingSpinner(text: ''))
-              : _summaryError.isNotEmpty && _totalTasks == 0
-                  ? PanelErrorBody(
-                      message: _summaryError,
-                      retryLabel: t.retry,
-                      onRetry: _load,
-                    )
-                  : _totalTasks == 0
-                      ? EmptyPanelBody(
-                          expression: NotiExpression.tidur,
-                          text: t.dashboardTasksEmpty,
-                        )
-                      : SummaryPlaceholderRow(
-                          icon: RemixIcons.calendarEventLine,
-                          iconBg: AppColors.blue100,
-                          iconColor: AppColors.blue600,
-                          title: t.dashboardTasksCountTitle(_totalTasks),
-                          subtitle: t.dashboardTasksCountSubtitle,
-                        ),
-        );
+      stretch: stretch,
+      headerColor: AppColors.blue600,
+      headerFg: AppColors.surface,
+      icon: RemixIcons.calendarTodoLine,
+      title: t.dashboardTasksTitle,
+      statValue: _loading ? '...' : '$_totalTasks',
+      statUnit: t.dashboardTasksUnit,
+      footerLabel: t.dashboardTasksFooter,
+      onFooterTap: () => context.go(AppRoutes.calendar),
+      body: _loading
+          ? const Center(child: LoadingSpinner(text: ''))
+          : _summaryError.isNotEmpty && _totalTasks == 0
+          ? PanelErrorBody(
+              message: _summaryError,
+              retryLabel: t.retry,
+              onRetry: _load,
+            )
+          : _totalTasks == 0
+          ? EmptyPanelBody(
+              expression: NotiExpression.tidur,
+              text: t.dashboardTasksEmpty,
+            )
+          : SummaryPlaceholderRow(
+              icon: RemixIcons.calendarEventLine,
+              iconBg: AppColors.blue100,
+              iconColor: AppColors.blue600,
+              title: t.dashboardTasksCountTitle(_totalTasks),
+              subtitle: t.dashboardTasksCountSubtitle,
+            ),
+    );
 
     Widget buildCloudPanel({required bool stretch}) => DashboardPanel(
-          stretch: stretch,
-          headerColor: AppColors.sun400,
-          headerFg: AppColors.navy900,
-          icon: RemixIcons.cloudLine,
-          title: t.dashboardFilesTitle,
-          statValue: _loading ? '...' : '$_totalFiles',
-          statUnit: t.dashboardFilesUnit,
-          footerLabel: t.dashboardFilesFooter,
-          onFooterTap: () => context.go(AppRoutes.cloud),
-          body: _loading
-              ? const Center(child: LoadingSpinner(text: ''))
-              : _cloudError.isNotEmpty && _recentFiles.isEmpty
-                  ? PanelErrorBody(
-                      message: _cloudError,
-                      retryLabel: t.retry,
-                      onRetry: _load,
-                    )
-                  : _recentFiles.isEmpty
-                      ? EmptyPanelBody(
-                          expression: NotiExpression.bingung,
-                          text: t.dashboardFilesEmpty,
-                        )
-                      : Column(
-                          children: [
-                            for (int i = 0; i < _recentFiles.length; i++) ...[
-                              DashboardFileRow(file: _recentFiles[i]),
-                              if (i < _recentFiles.length - 1)
-                                const SizedBox(height: 14),
-                            ],
-                          ],
-                        ),
-        );
+      stretch: stretch,
+      headerColor: AppColors.sun400,
+      headerFg: AppColors.navy900,
+      icon: RemixIcons.cloudLine,
+      title: t.dashboardFilesTitle,
+      statValue: _loading ? '...' : '$_totalFiles',
+      statUnit: t.dashboardFilesUnit,
+      footerLabel: t.dashboardFilesFooter,
+      onFooterTap: () => context.go(AppRoutes.cloud),
+      body: _loading
+          ? const Center(child: LoadingSpinner(text: ''))
+          : _cloudError.isNotEmpty && _recentFiles.isEmpty
+          ? PanelErrorBody(
+              message: _cloudError,
+              retryLabel: t.retry,
+              onRetry: _load,
+            )
+          : _recentFiles.isEmpty
+          ? EmptyPanelBody(
+              expression: NotiExpression.bingung,
+              text: t.dashboardFilesEmpty,
+            )
+          : Column(
+              children: [
+                for (int i = 0; i < _recentFiles.length; i++) ...[
+                  DashboardFileRow(file: _recentFiles[i]),
+                  if (i < _recentFiles.length - 1) const SizedBox(height: 14),
+                ],
+              ],
+            ),
+    );
 
     Widget buildRoomsPanel({required bool stretch}) => DashboardPanel(
-          stretch: stretch,
-          headerColor: AppColors.mint500,
-          headerFg: AppColors.surface,
-          icon: RemixIcons.groupLine,
-          title: t.dashboardRoomsTitle,
-          statValue: _loading ? '...' : '$_activeRooms',
-          statUnit: t.dashboardRoomsUnit,
-          footerLabel: t.dashboardRoomsFooter,
-          onFooterTap: () => context.go(AppRoutes.collaboration),
-          body: _loading
-              ? const Center(child: LoadingSpinner(text: ''))
-              : _summaryError.isNotEmpty && _activeRooms == 0
-                  ? PanelErrorBody(
-                      message: _summaryError,
-                      retryLabel: t.retry,
-                      onRetry: _load,
-                    )
-                  : _activeRooms == 0
-                      ? EmptyPanelBody(
-                          expression: NotiExpression.semangat,
-                          text: t.dashboardRoomsEmpty,
-                        )
-                      : SummaryPlaceholderRow(
-                          icon: RemixIcons.teamLine,
-                          iconBg: AppColors.mintSoft,
-                          iconColor: AppColors.mintDark,
-                          title: t.dashboardRoomsCountTitle(_activeRooms),
-                          subtitle: t.dashboardRoomsCountSubtitle,
-                        ),
-        );
+      stretch: stretch,
+      headerColor: AppColors.mint500,
+      headerFg: AppColors.surface,
+      icon: RemixIcons.groupLine,
+      title: t.dashboardRoomsTitle,
+      statValue: _loading ? '...' : '$_activeRooms',
+      statUnit: t.dashboardRoomsUnit,
+      footerLabel: t.dashboardRoomsFooter,
+      onFooterTap: () => context.go(AppRoutes.collaboration),
+      body: _loading
+          ? const Center(child: LoadingSpinner(text: ''))
+          : _summaryError.isNotEmpty && _activeRooms == 0
+          ? PanelErrorBody(
+              message: _summaryError,
+              retryLabel: t.retry,
+              onRetry: _load,
+            )
+          : _activeRooms == 0
+          ? EmptyPanelBody(
+              expression: NotiExpression.semangat,
+              text: t.dashboardRoomsEmpty,
+            )
+          : SummaryPlaceholderRow(
+              icon: RemixIcons.teamLine,
+              iconBg: AppColors.mintSoft,
+              iconColor: AppColors.mintDark,
+              title: t.dashboardRoomsCountTitle(_activeRooms),
+              subtitle: t.dashboardRoomsCountSubtitle,
+            ),
+    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -271,7 +274,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                               height: 140,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: AppColors.surface.withValues(alpha: 0.45),
+                                color: AppColors.surface.withValues(
+                                  alpha: 0.45,
+                                ),
                               ),
                             ),
                           ),
@@ -284,12 +289,30 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                               children: [
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        t.dashboardGreeting(displayName),
+                                      Text.rich(
+                                        TextSpan(
+                                          children:
+                                              nameStart >= 0 &&
+                                                  greeting.endsWith('!')
+                                              ? [
+                                                  TextSpan(
+                                                    text: greeting.substring(
+                                                      0,
+                                                      nameStart,
+                                                    ),
+                                                  ),
+                                                  TextSpan(
+                                                    text: '$displayName\u2060!',
+                                                  ),
+                                                ]
+                                              : [TextSpan(text: greeting)],
+                                        ),
                                         style: AppTextStyles.displayMd.copyWith(
-                                          fontSize: isWide ? 36 : 26,
+                                          fontSize: isWide ? 36 : 24,
+                                          height: 1.1,
                                         ),
                                       ),
                                       const SizedBox(height: 6),
@@ -305,7 +328,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                                 ),
                                 const SizedBox(width: 8),
                                 NotiMascot(
-                                  size: isWide ? 116 : 86,
+                                  size: isWide ? 116 : 60,
                                   expression: NotiExpression.senang,
                                 ),
                               ],

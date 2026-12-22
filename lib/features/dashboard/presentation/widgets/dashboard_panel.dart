@@ -77,9 +77,10 @@ class DashboardPanel extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         statValue,
@@ -89,7 +90,6 @@ class DashboardPanel extends StatelessWidget {
                           height: 1.05,
                         ),
                       ),
-                      const SizedBox(width: 8),
                       Text(
                         statUnit,
                         style: AppTextStyles.label.copyWith(
@@ -105,8 +105,10 @@ class DashboardPanel extends StatelessWidget {
             InkWell(
               onTap: onFooterTap,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 14,
+                ),
                 decoration: const BoxDecoration(
                   color: AppColors.bg,
                   border: Border(
@@ -193,21 +195,21 @@ class DashboardFileRow extends StatelessWidget {
     final ext = rawType.isNotEmpty && rawType != 'FILES' && rawType != 'ALL'
         ? rawType
         : (title.contains('.')
-            ? title.split('.').last.trim().toUpperCase()
-            : 'FILE');
+              ? title.split('.').last.trim().toUpperCase()
+              : 'FILE');
     final sizeLabel = file['size_label']?.toString() ?? '';
 
     final (Color bg, Color fg) = switch (ext) {
       'PDF' => (AppColors.filePdfBg, AppColors.filePdfFg),
       'DOC' || 'DOCX' => (AppColors.fileDocBg, AppColors.fileDocFg),
-      'JPG' || 'JPEG' || 'PNG' || 'WEBP' || 'SVG' => (
-          AppColors.fileMediaBg,
-          AppColors.fileMediaFg,
-        ),
-      'XLS' || 'XLSX' || 'CSV' => (
-          AppColors.fileSheetBg,
-          AppColors.fileSheetFg,
-        ),
+      'JPG' ||
+      'JPEG' ||
+      'PNG' ||
+      'WEBP' ||
+      'SVG' => (AppColors.fileMediaBg, AppColors.fileMediaFg),
+      'XLS' ||
+      'XLSX' ||
+      'CSV' => (AppColors.fileSheetBg, AppColors.fileSheetFg),
       _ => (AppColors.bg, AppColors.muted),
     };
 

@@ -3,13 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/network/api_client.dart';
+import '../../../core/l10n/app_language.dart';
+import '../../../core/l10n/app_translations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_text_styles.dart';
-import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
@@ -17,7 +15,9 @@ import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/loading_spinner.dart';
 import '../../../shared/widgets/toast.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../data/admin_repository.dart';
 import 'admin_shared.dart';
+import 'widgets/admin_user_card.dart';
 
 /// Port of `UsersTab.jsx` matching `admin-pengguna.png` (responsive card list
 /// on mobile, clean horizontal layout on wide screens).
@@ -28,7 +28,7 @@ class AdminUsersTab extends ConsumerStatefulWidget {
     required this.refreshTick,
     required this.onFilterChange,
     required this.onMutated,
-    this.isEn = false,
+    required this.isEn,
   });
 
   final String filter;
@@ -91,22 +91,17 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() {
       _loading = true;
       _error = '';
     });
 
     try {
-      final res = await ref.read(dioProvider).get<Map<String, dynamic>>(
-        '/admin/users',
-        queryParameters: {
-          if (_search.isNotEmpty) 'search': _search,
-          'filter': widget.filter,
-          'page': _page,
-          'per_page': 10,
-        },
-      );
-      final data = res.data?['data'] as Map<String, dynamic>? ?? const {};
+      final data = await ref
+          .read(adminRepositoryProvider)
+          .getUsers(page: _page, search: _search, filter: widget.filter);
+
       final meta = data['meta'] as Map<String, dynamic>? ?? const {};
       final summary = data['summary'] as Map<String, dynamic>? ?? const {};
 
@@ -124,19 +119,16 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
       });
     } catch (e) {
       if (!mounted) return;
+      final s = AppStrings.of(widget.isEn ? AppLanguage.en : AppLanguage.id);
       setState(() {
-        _error = ApiException.messageOf(
-          e,
-          fallback: widget.isEn
-              ? 'Failed to load users.'
-              : 'Gagal memuat daftar pengguna.',
-        );
+        _error = ApiException.messageOf(e, fallback: s.adminFailedLoadUsers);
         _loading = false;
       });
     }
   }
 
   Future<void> _changeRole(Map<String, dynamic> user, String nextRole) async {
+    final s = AppStrings.of(widget.isEn ? AppLanguage.en : AppLanguage.id);
     final currentRole = user['role']?.toString() ?? 'user';
     if (nextRole == currentRole) return;
     final userId = (user['id'] as num?)?.toInt() ?? 0;
@@ -144,11 +136,9 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
 
     final confirmed = await ConfirmDialog.show(
       context,
-      title: widget.isEn ? 'Change User Role' : 'Ubah Peran Pengguna',
-      message: widget.isEn
-          ? 'Change role of "$name" from $currentRole to $nextRole?'
-          : 'Ubah peran "$name" dari $currentRole menjadi $nextRole?',
-      confirmLabel: widget.isEn ? 'Change' : 'Ubah Peran',
+      title: s.adminChangeRoleTitle,
+      message: s.adminChangeRoleConfirm(name, currentRole, nextRole),
+      confirmLabel: s.adminChangeRoleSubmit,
       icon: RemixIcons.shieldStarLine,
       tone: ConfirmDialogTone.primary,
     );
@@ -156,27 +146,19 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
 
     setState(() => _updatingRoleId = userId);
     try {
-      await ref.read(dioProvider).put<dynamic>(
-        '/admin/users/$userId/role',
-        data: {'role': nextRole},
-      );
+      await ref.read(adminRepositoryProvider).updateUserRole(userId, nextRole);
       if (!mounted) return;
-      ref.read(toastProvider.notifier).success(
-            widget.isEn
-                ? 'Role updated for $name.'
-                : 'Peran $name diperbarui ke $nextRole.',
-          );
+      ref
+          .read(toastProvider.notifier)
+          .success(s.adminRoleUpdated(name, nextRole));
       widget.onMutated();
       _load();
     } catch (e) {
       if (mounted) {
-        ref.read(toastProvider.notifier).error(
-              ApiException.messageOf(
-                e,
-                fallback: widget.isEn
-                    ? 'Failed to update role.'
-                    : 'Gagal memperbarui peran.',
-              ),
+        ref
+            .read(toastProvider.notifier)
+            .error(
+              ApiException.messageOf(e, fallback: s.adminFailedUpdateRole),
             );
       }
     } finally {
@@ -185,39 +167,33 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
   }
 
   Future<void> _deleteUser(Map<String, dynamic> user) async {
+    final s = AppStrings.of(widget.isEn ? AppLanguage.en : AppLanguage.id);
     final userId = (user['id'] as num?)?.toInt() ?? 0;
     final name = user['name']?.toString() ?? 'pengguna';
 
     final confirmed = await ConfirmDialog.show(
       context,
-      title: widget.isEn ? 'Delete User' : 'Hapus Pengguna',
-      message: widget.isEn
-          ? 'Are you sure you want to permanently delete "$name"?'
-          : 'Yakin ingin menghapus akun "$name" secara permanen?',
-      confirmLabel: widget.isEn ? 'Delete' : 'Hapus',
+      title: s.adminDeleteUserTitle,
+      message: s.adminDeleteUserConfirm(name),
+      confirmLabel: s.adminDelete,
       icon: RemixIcons.deleteBin6Line,
       tone: ConfirmDialogTone.danger,
     );
     if (!confirmed || !mounted) return;
 
     try {
-      await ref.read(dioProvider).delete<dynamic>('/admin/users/$userId');
+      await ref.read(adminRepositoryProvider).deleteUser(userId);
       if (!mounted) return;
-      ref.read(toastProvider.notifier).success(
-            widget.isEn ? '$name deleted.' : 'Pengguna $name berhasil dihapus.',
-          );
+      ref.read(toastProvider.notifier).success(s.adminUserDeleted(name));
       if (_items.length == 1 && _page > 1) _page -= 1;
       widget.onMutated();
       _load();
     } catch (e) {
       if (mounted) {
-        ref.read(toastProvider.notifier).error(
-              ApiException.messageOf(
-                e,
-                fallback: widget.isEn
-                    ? 'Failed to delete user.'
-                    : 'Gagal menghapus pengguna.',
-              ),
+        ref
+            .read(toastProvider.notifier)
+            .error(
+              ApiException.messageOf(e, fallback: s.adminFailedDeleteUser),
             );
       }
     }
@@ -227,13 +203,23 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
   Widget build(BuildContext context) {
     final currentUserId = ref.watch(authControllerProvider).user?.id;
     final isEn = widget.isEn;
+    final s = AppStrings.of(isEn ? AppLanguage.en : AppLanguage.id);
 
     final filters = <(String key, String label)>[
-      ('all', isEn ? 'All' : 'Semua'),
-      ('admin', 'Admin'),
-      ('cloud_near_full', isEn ? 'Cloud near full' : 'Cloud hampir penuh'),
-      ('not_started', isEn ? 'Not started' : 'Belum memulai'),
+      ('all', s.adminFilterAll),
+      ('admin', s.adminFilterAdmin),
+      ('cloud_near_full', s.adminFilterCloudNearFull),
+      ('not_started', s.adminFilterNotStarted),
     ];
+    final searchField = AppTextField(
+      controller: _searchCtrl,
+      hintText: s.adminSearchUsersHint,
+      prefixIcon: RemixIcons.searchLine,
+      compact: MediaQuery.sizeOf(context).width >= 600,
+    );
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isDesktop = screenWidth >= 900;
+    final isLargeScreen = screenWidth >= 600;
 
     return AppCard(
       padding: AppCardPadding.none,
@@ -245,29 +231,104 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final f in filters) ...[
-                        AdminFilterChip(
-                          label: f.$2,
-                          active: widget.filter == f.$1,
-                          onTap: () => widget.onFilterChange(f.$1),
-                        ),
-                        const SizedBox(width: 8),
+                LayoutBuilder(
+                  builder: (context, filterConstraints) {
+                    if (isDesktop) {
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: SizedBox(
+                              height: 44,
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: Row(
+                                    children: [
+                                      for (
+                                        int i = 0;
+                                        i < filters.length;
+                                        i++
+                                      ) ...[
+                                        AdminFilterChip(
+                                          label: filters[i].$2,
+                                          active:
+                                              widget.filter == filters[i].$1,
+                                          onTap: () => widget.onFilterChange(
+                                            filters[i].$1,
+                                          ),
+                                        ),
+                                        if (i < filters.length - 1)
+                                          const SizedBox(width: 8),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          SizedBox(
+                            width: filterConstraints.maxWidth >= 1000
+                                ? 360
+                                : 320,
+                            child: searchField,
+                          ),
+                        ],
+                      );
+                    }
+                    if (isLargeScreen) {
+                      return Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          for (final filter in filters)
+                            SizedBox(
+                              height: 44,
+                              child: Center(
+                                widthFactor: 1,
+                                child: AdminFilterChip(
+                                  label: filter.$2,
+                                  active: widget.filter == filter.$1,
+                                  onTap: () => widget.onFilterChange(filter.$1),
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    }
+                    final cols = filterConstraints.maxWidth >= 480 ? 4 : 2;
+                    final chipWidth =
+                        (filterConstraints.maxWidth - 8 * (cols - 1)) / cols;
+                    return Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (int i = 0; i < filters.length; i++)
+                          SizedBox(
+                            width:
+                                i == filters.length - 1 && filters.length.isOdd
+                                ? cols == 2
+                                      ? filterConstraints.maxWidth
+                                      : chipWidth
+                                : chipWidth,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 48),
+                              child: AdminFilterChip(
+                                label: filters[i].$2,
+                                active: widget.filter == filters[i].$1,
+                                onTap: () =>
+                                    widget.onFilterChange(filters[i].$1),
+                              ),
+                            ),
+                          ),
                       ],
-                    ],
-                  ),
+                    );
+                  },
                 ),
-                const SizedBox(height: 12),
-                AppTextField(
-                  controller: _searchCtrl,
-                  hintText: isEn
-                      ? 'Search name or email...'
-                      : 'Cari nama atau email...',
-                  prefixIcon: RemixIcons.searchLine,
-                ),
+                if (!isDesktop) ...[const SizedBox(height: 12), searchField],
               ],
             ),
           ),
@@ -275,33 +336,22 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
           if (_loading)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
-              child: Center(
-                child: LoadingSpinner(
-                  text: isEn ? 'Loading users...' : 'Memuat pengguna...',
-                ),
-              ),
+              child: Center(child: LoadingSpinner(text: s.adminLoadingUsers)),
             )
           else if (_error.isNotEmpty)
             Padding(
               padding: const EdgeInsets.all(16),
-              child: AdminErrorBox(
-                message: _error,
-                onRetry: _load,
-                isEn: isEn,
-              ),
+              child: AdminErrorBox(message: _error, onRetry: _load, isEn: isEn),
             )
           else if (_items.isEmpty)
             Padding(
               padding: const EdgeInsets.all(16),
               child: EmptyState(
-                title: isEn ? 'No users found' : 'Pengguna tidak ditemukan',
-                description: isEn
-                    ? 'Try adjusting the search or filter criteria.'
-                    : 'Coba ubah filter atau kata kunci pencarian.',
-                actionLabel:
-                    widget.filter != 'all' || _search.isNotEmpty
-                        ? (isEn ? 'Reset Filter' : 'Reset Filter')
-                        : null,
+                title: s.adminNoUsersFound,
+                description: s.adminNoUsersFoundDesc,
+                actionLabel: widget.filter != 'all' || _search.isNotEmpty
+                    ? s.adminResetFilter
+                    : null,
                 onAction: widget.filter != 'all' || _search.isNotEmpty
                     ? () {
                         _searchCtrl.clear();
@@ -317,235 +367,39 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(14),
+              padding: EdgeInsets.symmetric(
+                horizontal: isLargeScreen ? 16 : 14,
+                vertical: 14,
+              ),
               itemCount: _items.length,
               separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (_, index) {
                 final u = _items[index];
                 final id = (u['id'] as num?)?.toInt() ?? 0;
-                final name = u['name']?.toString() ?? '-';
-                final email = u['email']?.toString() ?? '';
                 final role = u['role']?.toString() ?? 'user';
                 final isSelf = currentUserId != null && currentUserId == id;
                 final isLastAdmin = role == 'admin' && _adminCount <= 1;
-                final locked = isSelf || isLastAdmin;
-                final usedBytes = (u['cloud_used_bytes'] as num?)?.toInt() ?? 0;
-                final usedPct =
-                    ((u['cloud_used_percent'] as num?)?.toDouble() ?? 0)
-                        .clamp(0.0, 100.0);
-                final nearFull = usedPct >= 90;
                 final lastActive = u['last_active_at']?.toString();
-                final recent = adminIsRecentlyActive(lastActive);
+                final usedBytes = (u['cloud_used_bytes'] as num?)?.toInt() ?? 0;
 
-                return Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: isSelf ? AppColors.blueIce : AppColors.surface,
-                    borderRadius: AppRadius.smAll,
-                    border: Border.all(
-                      color: isSelf ? AppColors.blue500 : AppColors.line,
-                      width: 1.5,
-                    ),
+                return AdminUserCard(
+                  user: u,
+                  isSelf: isSelf,
+                  isLastAdmin: isLastAdmin,
+                  isUpdating: _updatingRoleId == id,
+                  isEn: isEn,
+                  onRoleChange: (next) => _changeRole(u, next),
+                  onDelete: () => _deleteUser(u),
+                  youLabel: s.adminYouLabel,
+                  lastActiveLabel: s.adminLastActiveLabel,
+                  roleLabel: s.adminRoleLabel,
+                  deleteLabel: s.adminDelete,
+                  formattedLastActive: adminFormatRelative(
+                    lastActive,
+                    isEn: isEn,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          AdminAvatar(name: name, size: 38),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Wrap(
-                                  spacing: 6,
-                                  runSpacing: 4,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    Text(
-                                      name,
-                                      style: AppTextStyles.label.copyWith(
-                                        fontSize: 14.5,
-                                      ),
-                                    ),
-                                    if (isSelf)
-                                      AdminPill.info(isEn ? 'You' : 'Anda'),
-                                  ],
-                                ),
-                                Text(
-                                  email,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTextStyles.caption,
-                                ),
-                              ],
-                            ),
-                          ),
-                          role == 'admin'
-                              ? AdminPill.info('Admin')
-                              : AdminPill.muted('User'),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  isEn ? 'LAST ACTIVE' : 'TERAKHIR AKTIF',
-                                  style: AppTextStyles.caption.copyWith(
-                                    fontSize: 10,
-                                    letterSpacing: 0.4,
-                                  ),
-                                ),
-                                const SizedBox(height: 3),
-                                recent
-                                    ? AdminPill.success(
-                                        adminFormatRelative(
-                                          lastActive,
-                                          isEn: isEn,
-                                        ),
-                                        dotColor: AppColors.mint500,
-                                      )
-                                    : Text(
-                                        adminFormatRelative(
-                                          lastActive,
-                                          isEn: isEn,
-                                        ),
-                                        style: AppTextStyles.small.copyWith(
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      'CLOUD',
-                                      style: AppTextStyles.caption.copyWith(
-                                        fontSize: 10,
-                                        letterSpacing: 0.4,
-                                      ),
-                                    ),
-                                    Text(
-                                      adminFormatStorage(
-                                        usedBytes,
-                                        isEn: isEn,
-                                      ),
-                                      style: AppTextStyles.caption.copyWith(
-                                        color: nearFull
-                                            ? AppColors.coralNotifInk
-                                            : AppColors.navy900,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 5),
-                                ClipRRect(
-                                  borderRadius: AppRadius.pillAll,
-                                  child: Container(
-                                    height: 6,
-                                    color: AppColors.line,
-                                    child: Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: FractionallySizedBox(
-                                        widthFactor: (usedPct / 100)
-                                            .clamp(0.0, 1.0),
-                                        child: Container(
-                                          color: nearFull
-                                              ? AppColors.coral500
-                                              : AppColors.blue600,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 10,
-                        runSpacing: 8,
-                        children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                isEn ? 'Role:' : 'Peran:',
-                                style: AppTextStyles.caption,
-                              ),
-                              const SizedBox(width: 8),
-                              Container(
-                                height: 36,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: locked
-                                      ? AppColors.systemSoft
-                                      : AppColors.surface,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: AppColors.lineStrong,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton<String>(
-                                    value: role,
-                                    isDense: true,
-                                    style: AppTextStyles.label.copyWith(
-                                      fontSize: 13,
-                                    ),
-                                    items: const [
-                                      DropdownMenuItem(
-                                        value: 'user',
-                                        child: Text('User'),
-                                      ),
-                                      DropdownMenuItem(
-                                        value: 'admin',
-                                        child: Text('Admin'),
-                                      ),
-                                    ],
-                                    onChanged: (locked || _updatingRoleId == id)
-                                        ? null
-                                        : (val) {
-                                            if (val != null) {
-                                              _changeRole(u, val);
-                                            }
-                                          },
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          AppButton(
-                            size: AppButtonSize.sm,
-                            variant: AppButtonVariant.danger,
-                            onPressed: locked ? null : () => _deleteUser(u),
-                            child: Text(isEn ? 'Delete' : 'Hapus'),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                  isRecentlyActive: adminIsRecentlyActive(lastActive),
+                  formattedStorage: adminFormatStorage(usedBytes, isEn: isEn),
                 );
               },
             ),
@@ -554,7 +408,7 @@ class _AdminUsersTabState extends ConsumerState<AdminUsersTab> {
               lastPage: _lastPage,
               perPage: _perPage,
               total: _total,
-              itemLabel: isEn ? 'users' : 'pengguna',
+              itemLabel: s.adminUsersItemLabel,
               isEn: isEn,
               onPageChange: (next) {
                 _page = next;

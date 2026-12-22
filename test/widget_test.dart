@@ -8,10 +8,13 @@ import 'package:smart_noted_mobile/core/theme/app_icons.dart';
 import 'package:smart_noted_mobile/core/theme/app_theme.dart';
 import 'package:smart_noted_mobile/features/admin/presentation/admin_dashboard_page.dart';
 import 'package:smart_noted_mobile/features/admin/presentation/admin_overview_tab.dart';
+import 'package:smart_noted_mobile/features/admin/presentation/admin_shared.dart';
 import 'package:smart_noted_mobile/features/auth/presentation/auth_drawer.dart';
 import 'package:smart_noted_mobile/features/cloud/presentation/cloud_page.dart';
 import 'package:smart_noted_mobile/features/dashboard/presentation/dashboard_page.dart';
-import 'package:smart_noted_mobile/features/placeholder/presentation/coming_soon_page.dart';
+import 'package:smart_noted_mobile/shared/widgets/coming_soon_page.dart';
+import 'package:smart_noted_mobile/features/calendar/presentation/calendar_page.dart';
+import 'package:smart_noted_mobile/features/collaboration/presentation/collaboration_page.dart';
 import 'package:smart_noted_mobile/features/profile/presentation/profile_page.dart';
 import 'package:smart_noted_mobile/main.dart';
 import 'package:smart_noted_mobile/shared/widgets/main_shell.dart';
@@ -23,165 +26,238 @@ Future<SharedPreferences> _mockPrefs() async {
 
 void main() {
   for (final size in const [
+    Size(320, 800),
     Size(360, 800),
+    Size(390, 844),
     Size(412, 915),
+    Size(600, 900),
+    Size(768, 900),
+    Size(1024, 768),
     Size(1280, 800),
+    Size(1440, 900),
   ]) {
     testWidgets(
-        'Landing page renders without overflow at ${size.width.toInt()}x${size.height.toInt()}',
-        (tester) async {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      'Landing page renders without overflow at ${size.width.toInt()}x${size.height.toInt()}',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      final prefs = await _mockPrefs();
+        final prefs = await _mockPrefs();
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-          child: const SmartNotedApp(),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 50));
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+            child: const SmartNotedApp(),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
 
-      expect(tester.takeException(), isNull);
-      expect(find.text('Smart Noted'), findsWidgets);
-      expect(find.text('Ruang Belajar Mahasiswa #1'), findsOneWidget);
-      expect(find.text('Semua yang Kamu Butuhin'), findsOneWidget);
-      expect(find.text('Gak Pakai Ribet'), findsOneWidget);
-    });
+        expect(tester.takeException(), isNull);
+        expect(find.text('Smart Noted'), findsWidgets);
+        expect(find.text('Ruang Belajar Mahasiswa #1'), findsOneWidget);
+        expect(find.text('Semua yang Kamu Butuhin'), findsOneWidget);
+        expect(find.text('Gak Pakai Ribet'), findsOneWidget);
+      },
+    );
 
     testWidgets(
-        'Dashboard shell renders without overflow at ${size.width.toInt()}x${size.height.toInt()}',
-        (tester) async {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      'Dashboard shell renders without overflow at ${size.width.toInt()}x${size.height.toInt()}',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      final prefs = await _mockPrefs();
+        final prefs = await _mockPrefs();
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-          child: MaterialApp(
-            theme: AppTheme.build(page: PageThemeKey.dashboard),
-            home: const MainShell(
-              currentPath: '/dashboard',
-              pageKey: PageThemeKey.dashboard,
-              child: DashboardPage(),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+            child: MaterialApp(
+              theme: AppTheme.build(page: PageThemeKey.dashboard),
+              home: const MainShell(
+                currentPath: '/dashboard',
+                pageKey: PageThemeKey.dashboard,
+                child: DashboardPage(),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 80));
+        );
+        await tester.pump(const Duration(milliseconds: 80));
 
-      expect(tester.takeException(), isNull);
-      expect(find.text('Misi Hari Ini'), findsOneWidget);
-      expect(find.text('Cloud Materi'), findsOneWidget);
-      expect(find.text('Ruang Diskusi'), findsOneWidget);
-    });
+        expect(tester.takeException(), isNull);
+        expect(find.text('Misi Hari Ini'), findsOneWidget);
+        expect(find.text('Cloud Materi'), findsOneWidget);
+        expect(find.text('Ruang Diskusi'), findsOneWidget);
+      },
+    );
 
     testWidgets(
-        'Profile page renders without overflow at ${size.width.toInt()}x${size.height.toInt()}',
-        (tester) async {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      'Profile page renders without overflow at ${size.width.toInt()}x${size.height.toInt()}',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      final prefs = await _mockPrefs();
+        final prefs = await _mockPrefs();
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-          child: MaterialApp(
-            theme: AppTheme.build(page: PageThemeKey.profile),
-            home: const MainShell(
-              currentPath: '/profile',
-              pageKey: PageThemeKey.profile,
-              child: ProfilePage(),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+            child: MaterialApp(
+              theme: AppTheme.build(page: PageThemeKey.profile),
+              home: const MainShell(
+                currentPath: '/profile',
+                pageKey: PageThemeKey.profile,
+                child: ProfilePage(),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 80));
-
-      expect(tester.takeException(), isNull);
-      expect(find.text('Profil'), findsOneWidget);
-      expect(find.text('Keamanan'), findsOneWidget);
-      expect(find.text('Notifikasi'), findsOneWidget);
-      expect(find.text('Privasi'), findsOneWidget);
-    });
+        );
+        await tester.pump(const Duration(milliseconds: 80));
+        expect(tester.takeException(), isNull);
+        expect(find.text('Profil'), findsOneWidget);
+        expect(find.text('Keamanan'), findsOneWidget);
+        expect(find.text('Notifikasi'), findsOneWidget);
+        expect(find.text('Privasi'), findsOneWidget);
+      },
+    );
 
     testWidgets(
-        'Cloud page renders without overflow at ${size.width.toInt()}x${size.height.toInt()}',
-        (tester) async {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      'Cloud page renders without overflow at ${size.width.toInt()}x${size.height.toInt()}',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      final prefs = await _mockPrefs();
+        final prefs = await _mockPrefs();
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-          child: MaterialApp(
-            theme: AppTheme.build(page: PageThemeKey.cloud),
-            home: const MainShell(
-              currentPath: '/cloud',
-              pageKey: PageThemeKey.cloud,
-              child: CloudPage(),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+            child: MaterialApp(
+              theme: AppTheme.build(page: PageThemeKey.cloud),
+              home: const MainShell(
+                currentPath: '/cloud',
+                pageKey: PageThemeKey.cloud,
+                child: CloudPage(),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 80));
+        );
+        await tester.pump(const Duration(milliseconds: 80));
 
-      expect(tester.takeException(), isNull);
-      expect(find.text('Ruang Penyimpanan'), findsOneWidget);
-      expect(find.text('Semua File'), findsOneWidget);
-    });
+        expect(tester.takeException(), isNull);
+        expect(find.text('Ruang Penyimpanan'), findsOneWidget);
+        expect(find.text('Semua File'), findsOneWidget);
+      },
+    );
 
     testWidgets(
-        'Admin panel renders without overflow at ${size.width.toInt()}x${size.height.toInt()}',
-        (tester) async {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      'Admin panel renders without overflow at ${size.width.toInt()}x${size.height.toInt()}',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      final prefs = await _mockPrefs();
+        final prefs = await _mockPrefs();
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-          child: MaterialApp(
-            theme: AppTheme.build(page: PageThemeKey.admin),
-            home: const MainShell(
-              currentPath: '/admin',
-              pageKey: PageThemeKey.admin,
-              child: AdminDashboardPage(),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+            child: MaterialApp(
+              theme: AppTheme.build(page: PageThemeKey.admin),
+              home: const MainShell(
+                currentPath: '/admin',
+                pageKey: PageThemeKey.admin,
+                child: AdminDashboardPage(),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 80));
+        );
+        await tester.pump(const Duration(milliseconds: 80));
 
-      expect(tester.takeException(), isNull);
-      expect(find.text('Panel Admin'), findsOneWidget);
-      expect(find.text('Ringkasan'), findsOneWidget);
-      expect(find.text('Pengguna'), findsOneWidget);
-      expect(find.text('Konten'), findsOneWidget);
-      expect(find.text('Pesan Admin'), findsOneWidget);
-      expect(find.text('Log aktivitas'), findsOneWidget);
-    });
+        expect(tester.takeException(), isNull);
+        expect(find.text('Panel Admin'), findsOneWidget);
+        expect(find.text('Ringkasan'), findsOneWidget);
+        expect(find.text('Pengguna'), findsOneWidget);
+        expect(find.text('Konten'), findsOneWidget);
+        expect(find.text('Pesan Admin'), findsOneWidget);
+        expect(find.text('Log aktivitas'), findsOneWidget);
+        if (size.width >= 900) {
+          for (final tab in [
+            'Pengguna',
+            'Konten',
+            'Pesan Admin',
+            'Log aktivitas',
+            'Ringkasan',
+          ]) {
+            await tester.tap(find.text(tab).first);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 100));
+            expect(tester.takeException(), isNull);
+          }
+        } else if (size.width >= 768) {
+          await tester.tap(find.text('Pengguna').first);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(tester.takeException(), isNull);
+        }
+
+        if (size.width >= 768) {
+          await tester.tap(find.text('Pengguna').first);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(tester.takeException(), isNull);
+
+          final filterRect = tester.getRect(find.byType(AdminFilterChip).first);
+          final searchRect = tester.getRect(find.byType(TextFormField).first);
+          if (size.width < 900) {
+            expect(searchRect.top, greaterThan(filterRect.bottom));
+          } else {
+            expect(
+              (searchRect.center.dy - filterRect.center.dy).abs(),
+              lessThanOrEqualTo(2),
+            );
+            expect(searchRect.height, 44);
+          }
+        }
+      },
+    );
   }
 
-  testWidgets('Admin overview KPI & attention cards render at 360px',
-      (tester) async {
+  testWidgets('Landing page renders without overflow with text scale 1.5', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(
+      () => tester.platformDispatcher.clearTextScaleFactorTestValue(),
+    );
+
+    final prefs = await _mockPrefs();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        child: const SmartNotedApp(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Admin overview KPI & attention cards render at 360px', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -196,6 +272,7 @@ void main() {
             child: AdminOverviewTab(
               loading: false,
               error: '',
+              isEn: false,
               onRetry: () {},
               onNavigateUsers: ({filter = 'all'}) {},
               onNavigateContent: (_) {},
@@ -254,8 +331,9 @@ void main() {
     expect(find.text('Penggunaan per fitur'), findsOneWidget);
   });
 
-  testWidgets('AuthDrawer login & register render without overflow at 360px',
-      (tester) async {
+  testWidgets('AuthDrawer login & register render without overflow at 360px', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -312,8 +390,9 @@ void main() {
     expect(find.text('Ayo Bergabung!'), findsOneWidget);
   });
 
-  testWidgets('ComingSoonPage renders cleanly at 360px without overflow',
-      (tester) async {
+  testWidgets('ComingSoonPage renders cleanly at 360px without overflow', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -340,5 +419,41 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Kalender Tugas'), findsOneWidget);
     expect(find.text('Segera Hadir'), findsOneWidget);
+  });
+
+  testWidgets('Calendar and collaboration keep their placeholder copy', (
+    tester,
+  ) async {
+    final prefs = await _mockPrefs();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        child: MaterialApp(
+          theme: AppTheme.build(page: PageThemeKey.calendar),
+          home: const CalendarPage(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Kalender Tugas'), findsOneWidget);
+    expect(find.textContaining('Halaman ini sedang disiapkan'), findsOneWidget);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        child: MaterialApp(
+          theme: AppTheme.build(page: PageThemeKey.collab),
+          home: const CollaborationPage(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Ruang Kolaborasi'), findsOneWidget);
+    expect(find.textContaining('Fitur diskusi kelompok'), findsOneWidget);
   });
 }

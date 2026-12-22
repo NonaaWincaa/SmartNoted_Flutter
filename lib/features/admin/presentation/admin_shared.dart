@@ -115,39 +115,39 @@ class AdminPill extends StatelessWidget {
   final Color? borderColor;
 
   factory AdminPill.info(String label, {IconData? icon}) => AdminPill(
-        label: label,
-        bg: AppColors.blue100,
-        fg: AppColors.blue600,
-        icon: icon,
-      );
+    label: label,
+    bg: AppColors.blue100,
+    fg: AppColors.blue600,
+    icon: icon,
+  );
 
   factory AdminPill.success(String label, {Color? dotColor}) => AdminPill(
-        label: label,
-        bg: AppColors.mintNotifSoft,
-        fg: AppColors.mintNotifInk,
-        dotColor: dotColor,
-      );
+    label: label,
+    bg: AppColors.mintNotifSoft,
+    fg: AppColors.mintNotifInk,
+    dotColor: dotColor,
+  );
 
   factory AdminPill.warning(String label, {IconData? icon}) => AdminPill(
-        label: label,
-        bg: AppColors.amberNotifSoft,
-        fg: AppColors.amberNotifInk,
-        icon: icon,
-      );
+    label: label,
+    bg: AppColors.amberNotifSoft,
+    fg: AppColors.amberNotifInk,
+    icon: icon,
+  );
 
   factory AdminPill.danger(String label, {IconData? icon}) => AdminPill(
-        label: label,
-        bg: AppColors.coralNotifSoft,
-        fg: AppColors.coralNotifInk,
-        icon: icon,
-      );
+    label: label,
+    bg: AppColors.coralNotifSoft,
+    fg: AppColors.coralNotifInk,
+    icon: icon,
+  );
 
   factory AdminPill.muted(String label, {Color? dotColor}) => AdminPill(
-        label: label,
-        bg: AppColors.systemSoft,
-        fg: AppColors.muted,
-        dotColor: dotColor,
-      );
+    label: label,
+    bg: AppColors.systemSoft,
+    fg: AppColors.muted,
+    dotColor: dotColor,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -168,7 +168,10 @@ class AdminPill extends StatelessWidget {
             Container(
               width: 6,
               height: 6,
-              decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
+              ),
             ),
             const SizedBox(width: 5),
           ] else if (icon != null) ...[
@@ -225,6 +228,8 @@ class AdminFilterChip extends StatelessWidget {
         ),
         child: Text(
           label,
+          textAlign: TextAlign.center,
+          softWrap: true,
           style: AppTextStyles.label.copyWith(
             fontSize: 13,
             color: active ? AppColors.surface : AppColors.navy900,
@@ -285,8 +290,9 @@ class AdminPaginationBar extends StatelessWidget {
                 size: AppButtonSize.sm,
                 variant: AppButtonVariant.secondary,
                 icon: RemixIcons.arrowLeftSLine,
-                onPressed:
-                    currentPage > 1 ? () => onPageChange(currentPage - 1) : null,
+                onPressed: currentPage > 1
+                    ? () => onPageChange(currentPage - 1)
+                    : null,
                 child: Text(isEn ? 'Prev' : 'Sebelumnya'),
               ),
               const SizedBox(width: 8),

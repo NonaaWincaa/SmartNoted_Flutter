@@ -7,7 +7,7 @@ import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/cloud/presentation/cloud_page.dart';
 import '../../features/dashboard/presentation/dashboard_page.dart';
 import '../../features/dashboard/presentation/home_page.dart';
-import '../../features/placeholder/presentation/coming_soon_page.dart';
+import '../../shared/widgets/coming_soon_page.dart';
 import '../../features/profile/presentation/profile_page.dart';
 import '../../shared/widgets/main_shell.dart';
 import '../l10n/app_language.dart';
@@ -15,6 +15,7 @@ import '../l10n/app_translations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
 import 'app_routes.dart';
+import 'feature_routes.dart';
 
 /// Bridges Riverpod auth updates to `GoRouter.refreshListenable`.
 class _RouterRefreshNotifier extends ChangeNotifier {
@@ -60,12 +61,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return null;
       }
 
-      const userOrAdminRoutes = {
+      final userOrAdminRoutes = {
         AppRoutes.dashboard,
         AppRoutes.profile,
-        AppRoutes.calendar,
         AppRoutes.cloud,
-        AppRoutes.collaboration,
+        ...featureRoutePaths,
       };
 
       final requiresAuth =
@@ -113,44 +113,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           child: CloudPage(),
         ),
       ),
-      GoRoute(
-        path: AppRoutes.calendar,
-        builder: (context, state) => Consumer(
-          builder: (context, ref, _) {
-            final t = AppStrings.of(ref.watch(languageProvider));
-            return MainShell(
-              currentPath: AppRoutes.calendar,
-              pageKey: PageThemeKey.calendar,
-              child: ComingSoonPage(
-                pageKey: PageThemeKey.calendar,
-                title: t.calendarPlaceholderTitle,
-                description: t.calendarPlaceholderDesc,
-                icon: RemixIcons.calendarEventLine,
-                embedded: true,
-              ),
-            );
-          },
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.collaboration,
-        builder: (context, state) => Consumer(
-          builder: (context, ref, _) {
-            final t = AppStrings.of(ref.watch(languageProvider));
-            return MainShell(
-              currentPath: AppRoutes.collaboration,
-              pageKey: PageThemeKey.collab,
-              child: ComingSoonPage(
-                pageKey: PageThemeKey.collab,
-                title: t.collabPlaceholderTitle,
-                description: t.collabPlaceholderDesc,
-                icon: RemixIcons.teamLine,
-                embedded: true,
-              ),
-            );
-          },
-        ),
-      ),
+      ...featureRouteRegistry,
       GoRoute(
         path: AppRoutes.admin,
         builder: (context, state) => const MainShell(

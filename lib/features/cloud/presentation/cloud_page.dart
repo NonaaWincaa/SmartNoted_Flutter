@@ -14,7 +14,6 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
-import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/loading_spinner.dart';
 import '../../../shared/widgets/noti_mascot.dart';
 import '../../../shared/widgets/toast.dart';
@@ -22,15 +21,9 @@ import '../../auth/presentation/auth_controller.dart';
 import '../data/cloud_repository.dart';
 import '../domain/cloud_file_model.dart';
 import 'widgets/cloud_dialogs.dart';
-import 'widgets/cloud_file_card.dart';
 import 'widgets/cloud_header_and_toolbar.dart';
+import 'widgets/cloud_list_widgets.dart';
 
-/// Pixel-faithful mobile & responsive port of `frontend/src/cloud/Cloud.jsx`
-/// matching `cloud.png`.
-///
-/// - Uses [CloudRepository] for `GET/POST/PUT/DELETE /cloud` and local pins.
-/// - PDF thumbnails use clean document icons (no `pdfjs-dist`).
-/// - Intentionally omits `DELETE /cloud/reset`.
 class CloudPage extends ConsumerStatefulWidget {
   const CloudPage({super.key});
 
@@ -104,35 +97,24 @@ class _CloudPageState extends ConsumerState<CloudPage> {
   }
 
   Future<void> _pickAndUpload() async {
-    if (_uploading) return;
     final t = AppStrings.of(ref.read(languageProvider));
+    if (_uploading) return;
 
     try {
-      final files = await FilePicker.pickFiles(type: FileType.any);
-      if (files.isEmpty) return;
+      final res = await FilePicker.pickFiles();
+      if (res.isEmpty || !mounted) return;
 
-      final picked = files.first;
-      final bytes = await picked.readAsBytes();
-      if (bytes.length > ApiConstants.maxUploadSizeBytes) {
-        ref
-            .read(toastProvider.notifier)
-            .error(t.cloudMaxSizeError(ApiConstants.maxUploadSizeMb));
-        return;
-      }
-
-      setState(() {
-        _uploading = true;
-        _error = '';
-      });
-
-      final model = await ref
+      setState(() => _uploading = true);
+      final file = res.first;
+      final bytes = await file.readAsBytes();
+      await ref
           .read(cloudRepositoryProvider)
-          .uploadFile(bytes: bytes, filename: picked.name);
-      if (mounted && model != null) {
-        setState(() => _files = [model, ..._files]);
+          .uploadFile(bytes: bytes, filename: file.name);
+      if (mounted) {
         ref
             .read(toastProvider.notifier)
-            .success(t.cloudUploadSuccess(picked.name));
+            .success(t.cloudUploadSuccess(file.name));
+        _load();
       }
     } catch (e) {
       if (mounted) {
@@ -146,40 +128,43 @@ class _CloudPageState extends ConsumerState<CloudPage> {
   }
 
   Future<void> _togglePin(CloudFileModel file) async {
-    final t = AppStrings.of(ref.read(languageProvider));
-    final key = file.id.toString();
-    final exists = _pinnedIds.contains(key);
-    final next = exists
-        ? _pinnedIds.where((id) => id != key).toList()
-        : [key, ..._pinnedIds];
+    final userId = _userId();
+    final idStr = file.id.toString();
+    final repo = ref.read(cloudRepositoryProvider);
+    final next = _pinnedIds.contains(idStr)
+        ? _pinnedIds.where((id) => id != idStr).toList()
+        : [..._pinnedIds, idStr];
 
     setState(() => _pinnedIds = next);
-    await ref.read(cloudRepositoryProvider).writePinnedIds(_userId(), next);
-    ref.read(toastProvider.notifier).success(
-          exists ? t.cloudUnpinnedMsg(file.title) : t.cloudPinnedMsg(file.title),
-        );
+    await repo.writePinnedIds(userId, next);
+  }
+
+  void _openPreview(CloudFileModel file) {
+    final url = Uri.parse('${ApiConstants.baseUrl}/cloud/${file.id}/view');
+    launchUrl(url, mode: LaunchMode.externalApplication);
+  }
+
+  void _downloadFile(CloudFileModel file) {
+    final url = Uri.parse('${ApiConstants.baseUrl}/cloud/${file.id}/download');
+    launchUrl(url, mode: LaunchMode.externalApplication);
   }
 
   Future<void> _renameFile(CloudFileModel file) async {
     final t = AppStrings.of(ref.read(languageProvider));
-    final nextTitle = await showCloudRenameDialog(
+    final next = await showCloudRenameDialog(
       context,
       t: t,
       currentTitle: file.title,
     );
-    if (nextTitle == null || nextTitle.isEmpty || nextTitle == file.title) {
-      return;
-    }
+    if (next == null || next == file.title || !mounted) return;
 
     try {
-      final model = await ref
+      await ref
           .read(cloudRepositoryProvider)
-          .renameFile(id: file.id, title: nextTitle);
-      if (mounted && model != null) {
-        setState(() {
-          _files = _files.map((f) => f.id == file.id ? model : f).toList();
-        });
+          .renameFile(id: file.id, title: next);
+      if (mounted) {
         ref.read(toastProvider.notifier).success(t.cloudRenameSuccess);
+        _load();
       }
     } catch (e) {
       if (mounted) {
@@ -197,23 +182,15 @@ class _CloudPageState extends ConsumerState<CloudPage> {
       title: t.cloudDeleteTitle,
       message: t.cloudDeleteMessage(file.title),
       confirmLabel: t.cloudDeleteConfirm,
-      icon: RemixIcons.deleteBin6Line,
       tone: ConfirmDialogTone.danger,
     );
     if (!confirmed || !mounted) return;
 
     try {
-      final repo = ref.read(cloudRepositoryProvider);
-      await repo.deleteFile(file.id);
-      final nextPins =
-          _pinnedIds.where((id) => id != file.id.toString()).toList();
-      await repo.writePinnedIds(_userId(), nextPins);
+      await ref.read(cloudRepositoryProvider).deleteFile(file.id);
       if (mounted) {
-        setState(() {
-          _files = _files.where((f) => f.id != file.id).toList();
-          _pinnedIds = nextPins;
-        });
         ref.read(toastProvider.notifier).success(t.cloudDeleteSuccess);
+        _load();
       }
     } catch (e) {
       if (mounted) {
@@ -222,31 +199,6 @@ class _CloudPageState extends ConsumerState<CloudPage> {
             .error(ApiException.messageOf(e, fallback: t.cloudDeleteFailed));
       }
     }
-  }
-
-  Future<void> _downloadFile(CloudFileModel file) async {
-    final t = AppStrings.of(ref.read(languageProvider));
-    final url = file.resolvedUrl;
-    if (url.isEmpty) {
-      ref.read(toastProvider.notifier).error(t.cloudUrlUnavailable);
-      return;
-    }
-    final uri = Uri.tryParse(url);
-    if (uri == null) return;
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!launched && mounted) {
-      ref.read(toastProvider.notifier).error(t.cloudOpenLinkFailed);
-    }
-  }
-
-  void _openPreview(CloudFileModel file) {
-    final t = AppStrings.of(ref.read(languageProvider));
-    showCloudPreviewDialog(
-      context,
-      t: t,
-      file: file,
-      onDownload: () => _downloadFile(file),
-    );
   }
 
   @override
@@ -277,7 +229,7 @@ class _CloudPageState extends ConsumerState<CloudPage> {
 
         return Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1180),
+            constraints: const BoxConstraints(maxWidth: 1200),
             child: Padding(
               padding: EdgeInsets.fromLTRB(hPad, isWide ? 28 : 20, hPad, 32),
               child: Column(
@@ -340,29 +292,17 @@ class _CloudPageState extends ConsumerState<CloudPage> {
                       ),
                     )
                   else if (filtered.isEmpty)
-                    EmptyState(
-                      title: hasFilter
-                          ? t.cloudSearchEmptyTitle
-                          : t.cloudEmptyTitle,
-                      description:
-                          hasFilter ? t.cloudSearchEmptyDesc : t.cloudEmptyDesc,
-                      visual: NotiMascot(
-                        expression: query.isNotEmpty
-                            ? NotiExpression.bingung
-                            : NotiExpression.tidur,
-                        size: 72,
-                        decorative: true,
-                      ),
-                      actionLabel: hasFilter ? t.cloudResetFilter : null,
-                      onAction: hasFilter
-                          ? () {
-                              _searchCtrl.clear();
-                              setState(() {
-                                _search = '';
-                                _filterType = 'ALL';
-                              });
-                            }
-                          : null,
+                    CloudEmptyState(
+                      t: t,
+                      hasFilter: hasFilter,
+                      query: query,
+                      onReset: () {
+                        _searchCtrl.clear();
+                        setState(() {
+                          _search = '';
+                          _filterType = 'ALL';
+                        });
+                      },
                     )
                   else ...[
                     if (pinned.isNotEmpty) ...[

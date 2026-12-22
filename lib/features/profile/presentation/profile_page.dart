@@ -44,8 +44,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   Future<void> _loadInitial() async {
     _readLocalPrefs();
     try {
-      final fresh =
-          await ref.read(profileRepositoryProvider).fetchCurrentUser();
+      final fresh = await ref
+          .read(profileRepositoryProvider)
+          .fetchCurrentUser();
       if (mounted && fresh != null) {
         await ref.read(authControllerProvider.notifier).updateCachedUser(fresh);
         _readLocalPrefs();
@@ -111,6 +112,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= 820;
+        final isDesktop = constraints.maxWidth >= 900;
         final hPad = isWide ? 24.0 : AppSpacing.pagePadding;
 
         final securityCard = ProfileSecurityCard(
@@ -175,6 +177,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   ProfileIdentityCard(
                     t: t,
                     isWide: isWide,
+                    isDesktop: isDesktop,
                     displayName: displayName,
                     email: email,
                     initials: initials,
@@ -184,14 +187,25 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   ),
                   const SizedBox(height: 20),
                   if (isWide)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: securityCard),
-                        const SizedBox(width: 20),
-                        Expanded(child: notifCard),
-                      ],
-                    )
+                    isDesktop
+                        ? IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(child: securityCard),
+                                const SizedBox(width: 20),
+                                Expanded(child: notifCard),
+                              ],
+                            ),
+                          )
+                        : Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(child: securityCard),
+                              const SizedBox(width: 20),
+                              Expanded(child: notifCard),
+                            ],
+                          )
                   else ...[
                     securityCard,
                     const SizedBox(height: 16),

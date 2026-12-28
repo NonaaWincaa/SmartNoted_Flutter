@@ -1,17 +1,25 @@
+import 'package:flutter/foundation.dart';
+
 /// Centralized API and storage configuration for Smart Noted mobile.
 class ApiConstants {
   ApiConstants._();
 
+  static const String _envApiOrigin = String.fromEnvironment('API_ORIGIN');
+
   /// Android emulator maps host loopback `127.0.0.1` to `10.0.2.2`.
+  /// Web and desktop platforms use `127.0.0.1` directly.
   /// Override with `--dart-define=API_ORIGIN=http://...` when testing on a
   /// real device (LAN IP) or production domain.
-  static const String apiOrigin = String.fromEnvironment(
-    'API_ORIGIN',
-    defaultValue: 'http://10.0.2.2:8000',
-  );
+  static String get apiOrigin {
+    if (_envApiOrigin.isNotEmpty) return _envApiOrigin;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      return 'http://127.0.0.1:8000';
+    }
+    return 'http://10.0.2.2:8000';
+  }
 
   /// Base URL for all Laravel Sanctum API endpoints.
-  static const String baseUrl = '$apiOrigin/api';
+  static String get baseUrl => '$apiOrigin/api';
 
   static const Duration connectTimeout = Duration(seconds: 15);
   static const Duration receiveTimeout = Duration(seconds: 25);
